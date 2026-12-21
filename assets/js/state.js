@@ -13,6 +13,7 @@ window.KR_STATE = (function () {
       category: s.category,
       note: s.note || '',
       weight: s.weight,
+      disabledSemesters: Array.isArray(s.disabledSemesters) ? s.disabledSemesters.slice() : [],
       scores: s.scores.slice()
     }));
   }
@@ -66,6 +67,16 @@ window.KR_STATE = (function () {
     return st;
   }
 
+  function isSemesterDisabled(level, subj, semIndex) {
+    if (subj && Array.isArray(subj.disabledSemesters) && subj.disabledSemesters.includes(semIndex)) {
+      return true;
+    }
+    if (level === 'SD' && subj && typeof subj.name === 'string' && subj.name.trim().toLowerCase() === 'koding dan kecerdasan artifisial') {
+      return semIndex === 0 || semIndex === 1;
+    }
+    return false;
+  }
+
   function isValidScore(v) {
     return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100;
   }
@@ -77,6 +88,7 @@ window.KR_STATE = (function () {
       let totalWeight = 0;
       let count = 0;
       st.subjects.forEach(subj => {
+        if (isSemesterDisabled(st.level, subj, s)) return;
         const val = subj.scores[s];
         if (isValidScore(val)) {
           const w = st.weighted ? Math.max(0.1, Number(subj.weight) || 1) : 1;
@@ -113,9 +125,10 @@ window.KR_STATE = (function () {
     }
 
     const subjectStats = st.subjects.map(subj => {
-      const valid = subj.scores.filter(isValidScore);
+      const disabledSemesters = [0, 1, 2, 3, 4].filter(i => isSemesterDisabled(st.level, subj, i));
+      const valid = subj.scores.filter((v, i) => !disabledSemesters.includes(i) && isValidScore(v));
       const avg = valid.length > 0 ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
-      return Object.assign({}, subj, { avg, filledCount: valid.length });
+      return Object.assign({}, subj, { disabledSemesters, avg, filledCount: valid.length });
     });
 
     return { semStats, filled, remaining, overallAvg, bestSem, lowestSem, trendText, trendDir, subjectStats };
@@ -191,6 +204,7 @@ window.KR_STATE = (function () {
     load,
     save,
     switchLevel,
+    isSemesterDisabled,
     isValidScore,
     computeAnalytics,
     computeSimulation,

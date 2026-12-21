@@ -41,11 +41,17 @@
           <td class="py-2.5 px-2 text-center">
             <input type="number" min="0.5" max="5" step="0.1" value="${Number(subj.weight).toFixed(1)}" data-id="${subj.id}" class="score-input w-14 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold weight-inp" />
           </td>
-          ${subj.scores.map((v, i) => `
+          ${subj.scores.map((v, i) => {
+            const isDisabled = S.isSemesterDisabled(st.level, subj, i);
+            if (isDisabled) {
+              return `<td class="py-2.5 px-1.5 text-center"><span title="Tidak berlaku untuk semester ini" class="inline-flex items-center justify-center w-[62px] py-1.5 rounded-lg text-xs font-semibold text-slate-300 select-none">—</span></td>`;
+            }
+            return `
             <td class="py-2.5 px-1.5 text-center">
               <input type="number" min="0" max="100" step="0.1" placeholder="-" value="${v ?? ''}" data-id="${subj.id}" data-sem="${i}" class="score-input py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-sm font-semibold score-inp" />
             </td>
-          `).join('')}
+            `;
+          }).join('')}
           <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums bg-cyan-50 text-[#0A7E8E]">${S.fmt(subj.avg)}</span></td>
           <td class="py-2.5 px-3 text-center"><button data-del="${subj.id}" class="del-btn p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
         </tr>

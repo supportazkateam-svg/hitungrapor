@@ -64,7 +64,7 @@ window.KR_CONFIG = {
       { name: 'Seni dan Budaya (Musik/Rupa/Teater/Tari)', category: 'Wajib', note: 'Kelas 1–6', weight: 1.0, scores: [null, null, null, null, null] },
       { name: 'Bahasa Inggris', category: 'Wajib', note: 'Wajib bertahap mulai Kelas 3', weight: 1.0, scores: [null, null, null, null, null] },
       { name: 'Muatan Lokal', category: 'Muatan Lokal', note: 'Kelas 1–6', weight: 1.0, scores: [null, null, null, null, null] },
-      { name: 'Koding dan Kecerdasan Artifisial', category: 'Pilihan', note: 'Mulai Kelas 5', weight: 1.0, scores: [null, null, null, null, null] },
+      { name: 'Koding dan Kecerdasan Artifisial', category: 'Pilihan', note: 'Mulai Kelas 5', weight: 1.0, disabledSemesters: [0, 1], scores: [null, null, null, null, null] },
       { name: 'Bahasa Inggris (Kelas Awal / Kesiapan Sekolah)', category: 'Pilihan', note: 'Opsional kelas awal', weight: 1.0, scores: [null, null, null, null, null] }
     ],
     SMP: [
