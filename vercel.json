@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/(ringkasan|jenjang|input-nilai|simulasi|laporan)",
+      "source": "/(ringkasan|jenjang|input-nilai|simulasi|laporan|privasi)",
       "headers": [
         {
           "key": "X-Robots-Tag",

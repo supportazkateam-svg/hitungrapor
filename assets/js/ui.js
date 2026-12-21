@@ -49,6 +49,28 @@ window.KR_UI = (function () {
     }
   }
 
+  function renderFooter() {
+    if (document.getElementById('appFooter')) return;
+    const footer = document.createElement('footer');
+    footer.id = 'appFooter';
+    footer.className = 'no-print max-w-7xl w-full mx-auto px-4 sm:px-6 pt-2 pb-4 text-center text-xs text-slate-400';
+    footer.innerHTML = `
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <span>&copy; 2026 HitungRapor</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>Data tersimpan lokal di perangkat Anda</span>
+        <span aria-hidden="true">&middot;</span>
+        <a href="/privasi" class="font-semibold text-slate-500 hover:text-[#0A7E8E] underline decoration-slate-300 underline-offset-2">Kebijakan Privasi</a>
+      </div>
+    `;
+    const main = document.querySelector('main');
+    if (main && main.parentNode) {
+      main.parentNode.insertBefore(footer, main.nextSibling);
+    } else {
+      document.body.appendChild(footer);
+    }
+  }
+
   function renderHeader(activePage, st, onLevelChange) {
     const meta = S.getLevelMeta(st.level);
     const header = document.getElementById('appHeader');
@@ -96,6 +118,7 @@ window.KR_UI = (function () {
       }
     }
 
+    renderFooter();
     renderBottomNav(activePage);
     if (window.lucide) lucide.createIcons();
   }
