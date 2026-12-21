@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Input Nilai — Kalkulator Rapor Pro</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header id="appHeader" class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200"></header>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    
+  <section class="space-y-5">
+    <div class="card-elevated rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div><h1 class="text-xl font-extrabold">Input & Kelola Nilai Rapor</h1><p id="guideText" class="text-xs text-slate-600 mt-1"></p></div>
+        <label class="inline-flex items-center gap-2 text-xs font-bold bg-cyan-50 border border-cyan-100 px-3 py-2 rounded-xl cursor-pointer"><input type="checkbox" id="weightToggle" class="accent-[#0FA4B6]" /> Rata-rata Berbobot</label>
+      </div>
+      <div class="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-100">
+        <div class="flex flex-wrap gap-1.5">
+          <button data-cat="Semua" class="cat-chip">Semua</button>
+          <button data-cat="Wajib" class="cat-chip">Wajib</button>
+          <button data-cat="Pilihan" class="cat-chip">Pilihan</button>
+          <button data-cat="Muatan Lokal" class="cat-chip">Muatan Lokal</button>
+        </div>
+        <input id="searchBox" type="text" placeholder="Cari mapel..." class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
+      </div>
+    </div>
+
+    <div class="card-elevated rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[780px] text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+            <tr>
+              <th class="py-3 px-4">Mata Pelajaran</th>
+              <th class="py-3 px-2 text-center w-20">Bobot</th>
+              <th class="py-3 px-2 text-center">Sem 1<div id="thSub1" class="text-[10px] normal-case text-[#0A7E8E]"></div></th>
+              <th class="py-3 px-2 text-center">Sem 2<div id="thSub2" class="text-[10px] normal-case text-[#0A7E8E]"></div></th>
+              <th class="py-3 px-2 text-center">Sem 3<div id="thSub3" class="text-[10px] normal-case text-[#0A7E8E]"></div></th>
+              <th class="py-3 px-2 text-center">Sem 4<div id="thSub4" class="text-[10px] normal-case text-[#0A7E8E]"></div></th>
+              <th class="py-3 px-2 text-center">Sem 5<div id="thSub5" class="text-[10px] normal-case text-[#0A7E8E]"></div></th>
+              <th class="py-3 px-3 text-center">Rata-rata</th>
+              <th class="py-3 px-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
+          <tfoot class="bg-slate-50 border-t-2 border-slate-200 font-bold"><tr id="tableFoot"></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <form id="addSubjForm" class="card-elevated rounded-2xl p-5 flex flex-wrap items-end gap-3">
+      <div class="flex-1 min-w-[200px]"><label class="block text-xs font-bold mb-1">Tambah Mapel Baru</label><input id="newSubjName" type="text" required placeholder="Nama mata pelajaran" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+      <div><label class="block text-xs font-bold mb-1">Kategori</label><select id="newSubjCat" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm"><option>Wajib</option><option>Pilihan</option><option>Muatan Lokal</option></select></div>
+      <div><label class="block text-xs font-bold mb-1">Bobot</label><input id="newSubjWeight" type="number" min="0.5" max="5" step="0.1" value="1.0" class="w-20 px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+      <button type="submit" class="px-4 py-2 rounded-xl bg-[#0FA4B6] hover:bg-[#0A7E8E] text-white text-sm font-bold">+ Tambah</button>
+    </form>
+  </section>
+
+  </main>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/state.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/pages/input-nilai.js"></script>
+</body>
+</html>
