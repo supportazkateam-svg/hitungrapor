@@ -3,11 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laporan & Ekspor — Kalkulator Rapor Pro</title>
+  <title>Laporan Nilai Rapor PDF, CSV & WhatsApp — HitungRapor</title>
+  <meta name="description" content="Cetak dan simpan ringkasan nilai rapor Semester 1–5 ke format PDF, unduh data CSV, atau salin rekap rapi siap kirim lewat WhatsApp." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="author" content="HitungRapor" />
+  <meta name="theme-color" content="#0FA4B6" />
+  <link rel="canonical" href="https://hitungrapor.my.id/laporan" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Open Graph / WhatsApp / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="HitungRapor" />
+  <meta property="og:title" content="Laporan Nilai Rapor PDF, CSV & WhatsApp — HitungRapor" />
+  <meta property="og:description" content="Cetak dan simpan ringkasan nilai rapor Semester 1–5 ke format PDF, unduh data CSV, atau salin rekap rapi siap kirim lewat WhatsApp." />
+  <meta property="og:url" content="https://hitungrapor.my.id/laporan" />
+  <meta property="og:image" content="https://hitungrapor.my.id/assets/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HitungRapor — Kalkulator Nilai Rapor Semester 1–5 untuk SD/MI, SMP/MTs, dan SMA/MA" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Laporan Nilai Rapor PDF, CSV & WhatsApp — HitungRapor" />
+  <meta name="twitter:description" content="Cetak dan simpan ringkasan nilai rapor Semester 1–5 ke format PDF, unduh data CSV, atau salin rekap rapi siap kirim lewat WhatsApp." />
+
+  <meta name="twitter:image" content="https://hitungrapor.my.id/assets/og-image.png" />
+  <meta name="twitter:image:alt" content="HitungRapor — Kalkulator Nilai Rapor Semester 1–5 untuk SD/MI, SMP/MTs, dan SMA/MA" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "HitungRapor — Kalkulator Rapor Pro",
+      "url": "https://hitungrapor.my.id/ringkasan",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "id-ID",
+      "description": "Cetak dan simpan ringkasan nilai rapor Semester 1–5 ke format PDF, unduh data CSV, atau salin rekap rapi siap kirim lewat WhatsApp.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "IDR"
+      },
+      "screenshot": "https://hitungrapor.my.id/assets/og-image.png",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-21",
+      "publisher": {
+        "@type": "Organization",
+        "name": "HitungRapor",
+        "url": "https://hitungrapor.my.id/ringkasan"
+      },
+      "featureList": [
+        "Perhitungan rata-rata nilai rapor Semester 1–5 otomatis (biasa & berbobot)",
+        "Daftar mata pelajaran resmi Kurikulum Merdeka untuk SD/MI, SMP/MTs, dan SMA/MA",
+        "Grafik tren nilai antar semester dan deteksi mapel prioritas",
+        "Simulasi target nilai SPMB & SNBP serta ekspor laporan PDF",
+        "Penyimpanan lokal aman di browser dengan fitur simpan & impor cadangan JSON"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "HitungRapor",
+          "item": "https://hitungrapor.my.id/ringkasan"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Laporan Rapor",
+          "item": "https://hitungrapor.my.id/laporan"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="/assets/css/styles.css" />
 </head>
 <body class="min-h-screen flex flex-col">
@@ -21,12 +107,19 @@
         <div><label class="block text-xs font-bold mb-1">Nama Siswa</label><input id="inName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
         <div><label class="block text-xs font-bold mb-1">Asal Sekolah</label><input id="inSchool" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
         <div><label class="block text-xs font-bold mb-1">Kelas</label><input id="inClass" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-        <div><label id="targetLbl" class="block text-xs font-bold mb-1"></label><input id="inTarget" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+        <div><label id="targetLbl" class="block text-xs font-bold mb-1">Target</label><input id="inTarget" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
       </div>
       <div class="card-elevated rounded-2xl p-5 space-y-2.5">
         <button id="printBtn" class="w-full py-2.5 rounded-xl bg-[#0FA4B6] hover:bg-[#0A7E8E] text-white text-sm font-bold">Cetak / Simpan PDF</button>
         <button id="waBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Salin Ringkasan WhatsApp</button>
-        <button id="csvBtn" class="w-full py-2.5 rounded-xl border border-slate-200 text-sm font-bold">Unduh CSV</button>
+        <button id="csvBtn" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-bold">Unduh CSV</button>
+      </div>
+      <div class="card-elevated rounded-2xl p-5 space-y-2.5">
+        <h2 class="text-sm font-extrabold text-slate-900">Cadangan Data (JSON)</h2>
+        <p class="text-[11px] text-slate-500 leading-relaxed">Simpan seluruh nilai &amp; identitas ke file JSON agar aman saat ganti HP, browser, atau pindah domain.</p>
+        <button id="backupExportBtn" class="w-full py-2.5 rounded-xl bg-[#0B4A6F] hover:bg-[#083753] text-white text-sm font-bold">Simpan Cadangan (JSON)</button>
+        <label for="backupImportInput" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-bold text-center block cursor-pointer">Impor Cadangan (JSON)</label>
+        <input id="backupImportInput" type="file" accept=".json,application/json" class="hidden" />
       </div>
     </div>
     <div id="printReportArea" class="lg:col-span-8 card-elevated rounded-2xl p-6 sm:p-8 bg-white space-y-5">
@@ -39,8 +132,13 @@
       <div class="overflow-x-auto"><table class="w-full text-xs border-collapse border border-slate-200"><thead class="bg-slate-100 font-bold"><tr><th class="border border-slate-200 py-2 px-2 text-left">Mata Pelajaran</th><th class="border border-slate-200 py-2 px-1">Kategori</th><th class="border border-slate-200 py-2 px-1">S1</th><th class="border border-slate-200 py-2 px-1">S2</th><th class="border border-slate-200 py-2 px-1">S3</th><th class="border border-slate-200 py-2 px-1">S4</th><th class="border border-slate-200 py-2 px-1">S5</th><th class="border border-slate-200 py-2 px-2">Rata-rata</th></tr></thead><tbody id="repBody" class="tabular-nums"></tbody></table></div>
     </div>
   </section>
-
   </main>
+  <noscript>
+    <div style="max-width:720px;margin:2rem auto;padding:1rem;font-family:sans-serif">
+      <strong>HitungRapor</strong> membantu siswa menghitung rata-rata nilai rapor Semester 1–5 untuk jenjang SD/MI (SPMB), SMP/MTs (SPMB), dan SMA/MA (SNBP). Aktifkan JavaScript untuk menggunakan fitur kalkulator interaktif.
+    </div>
+  </noscript>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="/assets/js/config.js"></script>
   <script src="/assets/js/state.js"></script>
   <script src="/assets/js/ui.js"></script>

@@ -3,11 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulasi Target — Kalkulator Rapor Pro</title>
+  <title>Simulasi Target Nilai Rapor SPMB & SNBP — HitungRapor</title>
+  <meta name="description" content="Simulasi nilai minimal yang dibutuhkan di sisa semester agar rata-rata rapor mencapai target SMP favorit, SMA favorit, atau PTN/Prodi impian lewat jalur SNBP & SPMB." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="author" content="HitungRapor" />
+  <meta name="theme-color" content="#0FA4B6" />
+  <link rel="canonical" href="https://hitungrapor.my.id/simulasi" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Open Graph / WhatsApp / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="HitungRapor" />
+  <meta property="og:title" content="Simulasi Target Nilai Rapor SPMB & SNBP — HitungRapor" />
+  <meta property="og:description" content="Simulasi nilai minimal yang dibutuhkan di sisa semester agar rata-rata rapor mencapai target SMP favorit, SMA favorit, atau PTN/Prodi impian lewat jalur SNBP & SPMB." />
+  <meta property="og:url" content="https://hitungrapor.my.id/simulasi" />
+  <meta property="og:image" content="https://hitungrapor.my.id/assets/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HitungRapor — Kalkulator Nilai Rapor Semester 1–5 untuk SD/MI, SMP/MTs, dan SMA/MA" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Simulasi Target Nilai Rapor SPMB & SNBP — HitungRapor" />
+  <meta name="twitter:description" content="Simulasi nilai minimal yang dibutuhkan di sisa semester agar rata-rata rapor mencapai target SMP favorit, SMA favorit, atau PTN/Prodi impian lewat jalur SNBP & SPMB." />
+
+  <meta name="twitter:image" content="https://hitungrapor.my.id/assets/og-image.png" />
+  <meta name="twitter:image:alt" content="HitungRapor — Kalkulator Nilai Rapor Semester 1–5 untuk SD/MI, SMP/MTs, dan SMA/MA" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "HitungRapor — Kalkulator Rapor Pro",
+      "url": "https://hitungrapor.my.id/ringkasan",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "id-ID",
+      "description": "Simulasi nilai minimal yang dibutuhkan di sisa semester agar rata-rata rapor mencapai target SMP favorit, SMA favorit, atau PTN/Prodi impian lewat jalur SNBP & SPMB.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "IDR"
+      },
+      "screenshot": "https://hitungrapor.my.id/assets/og-image.png",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-21",
+      "publisher": {
+        "@type": "Organization",
+        "name": "HitungRapor",
+        "url": "https://hitungrapor.my.id/ringkasan"
+      },
+      "featureList": [
+        "Perhitungan rata-rata nilai rapor Semester 1–5 otomatis (biasa & berbobot)",
+        "Daftar mata pelajaran resmi Kurikulum Merdeka untuk SD/MI, SMP/MTs, dan SMA/MA",
+        "Grafik tren nilai antar semester dan deteksi mapel prioritas",
+        "Simulasi target nilai SPMB & SNBP serta ekspor laporan PDF",
+        "Penyimpanan lokal aman di browser dengan fitur simpan & impor cadangan JSON"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "HitungRapor",
+          "item": "https://hitungrapor.my.id/ringkasan"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Simulasi Target",
+          "item": "https://hitungrapor.my.id/simulasi"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="/assets/css/styles.css" />
 </head>
 <body class="min-h-screen flex flex-col">
@@ -25,7 +111,7 @@
         <button data-scope="all_remaining" class="scope-btn"><div class="text-xs font-extrabold">Semua Sisa Semester</div><div class="text-[11px] opacity-80">Bagi rata beban</div></button>
         <button data-scope="next_only" class="scope-btn"><div class="text-xs font-extrabold">Semester Berikutnya</div><div class="text-[11px] opacity-80">Fokus 1 semester</div></button>
       </div>
-      <div><label id="targetCampusLabel" class="block text-sm font-bold mb-1"></label><input id="targetCampusInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" /></div>
+      <div><label id="targetCampusLabel" class="block text-sm font-bold mb-1">Target Favorit</label><input id="targetCampusInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" /></div>
     </div>
     <div class="lg:col-span-7 space-y-5">
       <div class="card-elevated rounded-2xl p-6 space-y-3">
@@ -39,8 +125,14 @@
       <div class="card-elevated rounded-2xl p-5"><h2 class="text-base font-extrabold mb-3">Proyeksi Pencapaian</h2><div class="relative h-64"><canvas id="simChart"></canvas></div></div>
     </div>
   </section>
-
   </main>
+  <noscript>
+    <div style="max-width:720px;margin:2rem auto;padding:1rem;font-family:sans-serif">
+      <strong>HitungRapor</strong> membantu siswa menghitung rata-rata nilai rapor Semester 1–5 untuk jenjang SD/MI (SPMB), SMP/MTs (SPMB), dan SMA/MA (SNBP). Aktifkan JavaScript untuk menggunakan fitur kalkulator interaktif.
+    </div>
+  </noscript>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="/assets/js/config.js"></script>
   <script src="/assets/js/state.js"></script>
   <script src="/assets/js/ui.js"></script>

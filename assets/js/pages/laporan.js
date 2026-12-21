@@ -72,6 +72,93 @@
     UI.toast('CSV berhasil diunduh');
   });
 
+  document.getElementById('backupExportBtn').addEventListener('click', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const payload = {
+      app: 'HitungRapor',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      data: st
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const aTag = document.createElement('a');
+    aTag.href = url;
+    aTag.download = `cadangan-hitungrapor-${today}.json`;
+    aTag.click();
+    URL.revokeObjectURL(url);
+    UI.toast('File cadangan JSON berhasil disimpan');
+  });
+
+  document.getElementById('backupImportInput').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const candidate = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+        if (!candidate || !Array.isArray(candidate.subjects) || candidate.subjects.length === 0) {
+          throw new Error('Format file cadangan tidak valid.');
+        }
+        const validLevels = ['SD', 'SMP', 'SMA'];
+        const level = validLevels.includes(candidate.level) ? candidate.level : 'SMA';
+        const sanitizedSubjects = candidate.subjects
+          .filter(item => item && typeof item.name === 'string' && item.name.trim())
+          .map((item, idx) => {
+            const rawScores = Array.isArray(item.scores) ? item.scores : [];
+            const scores = [0, 1, 2, 3, 4].map(i => {
+              const v = rawScores[i];
+              if (v === null || v === undefined || v === '') return null;
+              const n = Number(v);
+              return (Number.isFinite(n) && n >= 0 && n <= 100) ? Math.round(n * 10) / 10 : null;
+            });
+            const w = Number(item.weight);
+            return {
+              id: (typeof item.id === 'string' && item.id) ? item.id : `subj_imp_${idx + 1}_${Date.now()}`,
+              name: item.name.trim(),
+              category: ['Wajib', 'Peminatan', 'Pilihan', 'Muatan Lokal'].includes(item.category) ? item.category : 'Wajib',
+              note: typeof item.note === 'string' ? item.note : '',
+              weight: (Number.isFinite(w) && w >= 0.5 && w <= 5) ? Math.round(w * 10) / 10 : 1.0,
+              scores
+            };
+          });
+        if (sanitizedSubjects.length === 0) {
+          throw new Error('Daftar mata pelajaran kosong.');
+        }
+        const p = (candidate.profile && typeof candidate.profile === 'object') ? candidate.profile : {};
+        st = {
+          level,
+          weighted: Boolean(candidate.weighted),
+          targetAverage: Number.isFinite(Number(candidate.targetAverage))
+            ? Math.min(100, Math.max(0, Number(candidate.targetAverage)))
+            : 90.0,
+          simScope: candidate.simScope === 'next_only' ? 'next_only' : 'all_remaining',
+          profile: {
+            name: typeof p.name === 'string' ? p.name : '',
+            school: typeof p.school === 'string' ? p.school : '',
+            kelas: typeof p.kelas === 'string' ? p.kelas : '',
+            targetCampus: typeof p.targetCampus === 'string' ? p.targetCampus : ''
+          },
+          subjects: sanitizedSubjects
+        };
+        S.save(st);
+        UI.renderHeader('laporan', st, () => render());
+        render();
+        UI.toast(`Cadangan berhasil dipulihkan (${sanitizedSubjects.length} mapel)`);
+      } catch (err) {
+        UI.toast('Gagal impor: pastikan file adalah cadangan JSON HitungRapor yang valid.');
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.onerror = () => {
+      UI.toast('Gagal membaca file cadangan.');
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
   UI.renderHeader('laporan', st, () => render());
   render();
 })();

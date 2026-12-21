@@ -1,0 +1,29 @@
+{
+  "name": "HitungRapor — Kalkulator Rapor Pro",
+  "short_name": "HitungRapor",
+  "description": "Kalkulator rata-rata nilai rapor Semester 1–5 dan simulasi target SPMB & SNBP untuk SD/MI, SMP/MTs, dan SMA/MA.",
+  "start_url": "/ringkasan",
+  "display": "standalone",
+  "background_color": "#F4F7FA",
+  "theme_color": "#0FA4B6",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
