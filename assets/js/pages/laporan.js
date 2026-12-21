@@ -80,14 +80,14 @@
       exportedAt: new Date().toISOString(),
       data: st
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'text/plain;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const aTag = document.createElement('a');
     aTag.href = url;
-    aTag.download = `cadangan-hitungrapor-${today}.json`;
+    aTag.download = `cadangan-hitungrapor-${today}.txt`;
     aTag.click();
     URL.revokeObjectURL(url);
-    UI.toast('File cadangan JSON berhasil disimpan');
+    UI.toast('File cadangan (.txt) berhasil disimpan');
   });
 
   document.getElementById('backupImportInput').addEventListener('change', e => {
@@ -147,7 +147,7 @@
         render();
         UI.toast(`Cadangan berhasil dipulihkan (${sanitizedSubjects.length} mapel)`);
       } catch (err) {
-        UI.toast('Gagal impor: pastikan file adalah cadangan JSON HitungRapor yang valid.');
+        UI.toast('Gagal impor: pastikan file adalah cadangan (.txt / .json) HitungRapor yang valid.');
       } finally {
         e.target.value = '';
       }

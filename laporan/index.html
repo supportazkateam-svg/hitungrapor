@@ -115,11 +115,11 @@
         <button id="csvBtn" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-bold">Unduh CSV</button>
       </div>
       <div class="card-elevated rounded-2xl p-5 space-y-2.5">
-        <h2 class="text-sm font-extrabold text-slate-900">Cadangan Data (JSON)</h2>
-        <p class="text-[11px] text-slate-500 leading-relaxed">Simpan seluruh nilai &amp; identitas ke file JSON agar aman saat ganti HP, browser, atau pindah domain.</p>
-        <button id="backupExportBtn" class="w-full py-2.5 rounded-xl bg-[#0B4A6F] hover:bg-[#083753] text-white text-sm font-bold">Simpan Cadangan (JSON)</button>
-        <label for="backupImportInput" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-bold text-center block cursor-pointer">Impor Cadangan (JSON)</label>
-        <input id="backupImportInput" type="file" accept=".json,application/json" class="hidden" />
+        <h2 class="text-sm font-extrabold text-slate-900">Cadangan Data (.txt)</h2>
+        <p class="text-[11px] text-slate-500 leading-relaxed">Simpan seluruh nilai &amp; identitas ke file <strong>.txt</strong> (mudah disimpan &amp; dikirim di Android/WhatsApp) agar aman saat ganti HP atau browser. File cadangan <code>.json</code> lama tetap bisa diimpor.</p>
+        <button id="backupExportBtn" class="w-full py-2.5 rounded-xl bg-[#0B4A6F] hover:bg-[#083753] text-white text-sm font-bold">Simpan Cadangan (.txt)</button>
+        <label for="backupImportInput" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-bold text-center block cursor-pointer">Impor Cadangan (.txt / .json)</label>
+        <input id="backupImportInput" type="file" accept=".txt,.json,text/plain,application/json" class="hidden" />
       </div>
     </div>
     <div id="printReportArea" class="lg:col-span-8 card-elevated rounded-2xl p-6 sm:p-8 bg-white space-y-5">
