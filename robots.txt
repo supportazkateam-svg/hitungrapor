@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hitungrapor.my.id/sitemap.xml
+Sitemap: https://www.hitungrapor.my.id/sitemap.xml
