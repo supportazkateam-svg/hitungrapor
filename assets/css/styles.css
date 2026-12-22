@@ -207,3 +207,10 @@ body {
     display: flex !important;
   }
 }
+
+#backupDropZone.is-dragover {
+  border-color: #0FA4B6 !important;
+  background-color: #ECFEFF !important;
+  box-shadow: 0 0 0 3px rgba(15, 164, 182, 0.16);
+  transform: scale(1.01);
+}

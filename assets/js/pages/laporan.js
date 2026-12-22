@@ -90,8 +90,10 @@
     UI.toast('File cadangan (.txt) berhasil disimpan');
   });
 
-  document.getElementById('backupImportInput').addEventListener('change', e => {
-    const file = e.target.files && e.target.files[0];
+  const backupInput = document.getElementById('backupImportInput');
+  const backupDropZone = document.getElementById('backupDropZone');
+
+  function handleBackupFile(file) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
@@ -149,15 +151,68 @@
       } catch (err) {
         UI.toast('Gagal impor: pastikan file adalah cadangan (.txt / .json) HitungRapor yang valid.');
       } finally {
-        e.target.value = '';
+        if (backupInput) backupInput.value = '';
       }
     };
     reader.onerror = () => {
       UI.toast('Gagal membaca file cadangan.');
-      e.target.value = '';
+      if (backupInput) backupInput.value = '';
     };
     reader.readAsText(file);
-  });
+  }
+
+  if (backupInput) {
+    backupInput.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      handleBackupFile(file);
+    });
+  }
+
+  if (backupDropZone && backupInput) {
+    let dragDepth = 0;
+
+    backupDropZone.addEventListener('click', () => backupInput.click());
+    backupDropZone.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        backupInput.click();
+      }
+    });
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+      backupDropZone.addEventListener(evtName, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (evtName === 'dragenter') dragDepth += 1;
+        backupDropZone.classList.add('is-dragover');
+      });
+    });
+
+    backupDropZone.addEventListener('dragleave', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) backupDropZone.classList.remove('is-dragover');
+    });
+
+    backupDropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragDepth = 0;
+      backupDropZone.classList.remove('is-dragover');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      handleBackupFile(file);
+    });
+
+    // Cegah browser membuka file mentah jika terlepas di luar kotak dropzone
+    ['dragover', 'drop'].forEach(evtName => {
+      window.addEventListener(evtName, e => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+          e.preventDefault();
+        }
+      });
+    });
+  }
 
   UI.renderHeader('laporan', st, () => render());
   render();
