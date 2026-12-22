@@ -3,6 +3,7 @@ window.KR_UI = (function () {
   const S = window.KR_STATE;
   let toastTimer = null;
   let scrollBound = false;
+  const PRIVACY_NOTICE_KEY = 'hitungrapor_privacy_notice_seen_v1';
 
   const NAV_ITEMS = [
     { key: 'jenjang', label: 'Jenjang', href: '/jenjang', icon: 'school' },
@@ -71,6 +72,82 @@ window.KR_UI = (function () {
     }
   }
 
+  function maybeShowPrivacyModal(activePage) {
+    if (activePage === 'privasi') return;
+    if (document.getElementById('privacyNoticeModal')) return;
+    try {
+      if (localStorage.getItem(PRIVACY_NOTICE_KEY) === '1') return;
+    } catch (e) {
+      return;
+    }
+
+    const markSeen = () => {
+      try {
+        localStorage.setItem(PRIVACY_NOTICE_KEY, '1');
+      } catch (e) {
+        // Ignore storage errors
+      }
+    };
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'privacyNoticeModal';
+    backdrop.className = 'no-print fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'privacyNoticeTitle');
+
+    backdrop.innerHTML = `
+      <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-cyan-50 border border-cyan-200 text-[#0A7E8E] flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="privacyNoticeTitle" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Kebijakan Privasi Tersedia</h2>
+            <p class="text-xs font-semibold text-[#0A7E8E] mt-0.5">Pemberitahuan pengunjung baru</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Selamat datang di <strong>HitungRapor</strong>. Halaman <strong>Kebijakan Privasi</strong> kini telah tersedia untuk menjelaskan bagaimana data nilai rapor Anda disimpan secara lokal di perangkat ini. Mohon baca secara lengkap sebelum melanjutkan.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <a id="privacyReadBtn" href="/privasi" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#0FA4B6] hover:bg-[#0A7E8E] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            <span>Baca Kebijakan Privasi</span>
+          </a>
+          <button id="privacyAckBtn" type="button" class="flex-1 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            Mengerti, Lanjutkan
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const closeModal = () => {
+      markSeen();
+      backdrop.remove();
+    };
+
+    const readBtn = document.getElementById('privacyReadBtn');
+    const ackBtn = document.getElementById('privacyAckBtn');
+    if (readBtn) {
+      readBtn.addEventListener('click', () => {
+        markSeen();
+      });
+    }
+    if (ackBtn) {
+      ackBtn.addEventListener('click', closeModal);
+    }
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        document.removeEventListener('keydown', onKey);
+        closeModal();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+  }
+
   function renderHeader(activePage, st, onLevelChange) {
     const meta = S.getLevelMeta(st.level);
     const header = document.getElementById('appHeader');
@@ -120,6 +197,7 @@ window.KR_UI = (function () {
 
     renderFooter();
     renderBottomNav(activePage);
+    maybeShowPrivacyModal(activePage);
     if (window.lucide) lucide.createIcons();
   }
 
