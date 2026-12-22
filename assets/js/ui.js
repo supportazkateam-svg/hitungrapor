@@ -56,10 +56,14 @@ window.KR_UI = (function () {
     footer.id = 'appFooter';
     footer.className = 'no-print max-w-7xl w-full mx-auto px-4 sm:px-6 pt-2 pb-4 text-center text-xs text-slate-400';
     footer.innerHTML = `
-      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
         <span>&copy; 2026 HitungRapor</span>
         <span aria-hidden="true">&middot;</span>
-        <span>Data tersimpan lokal di perangkat Anda</span>
+        <span class="inline-flex items-center gap-1.5">
+          <span>Dikembangkan oleh</span>
+          <img src="/assets/azkateam-logo.png" alt="Logo AzkaTeam Education" class="w-4 h-4 rounded-sm object-contain bg-white inline-block" />
+          <strong class="font-bold text-slate-600">AzkaTeam Education</strong>
+        </span>
         <span aria-hidden="true">&middot;</span>
         <a href="/privasi" class="font-semibold text-slate-500 hover:text-[#0A7E8E] underline decoration-slate-300 underline-offset-2">Kebijakan Privasi</a>
       </div>
