@@ -4,6 +4,23 @@
   const UI = window.KR_UI;
   let st = S.load();
 
+  function slugifyName(name) {
+    return String(name || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60);
+  }
+
+  function cleanTitleName(name) {
+    return String(name || '')
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, '')
+      .replace(/\s+/g, ' ')
+      .slice(0, 80);
+  }
+
   function render() {
     const meta = S.getLevelMeta(st.level);
     const a = S.computeAnalytics(st);
@@ -45,7 +62,20 @@
     document.getElementById(id).addEventListener('input', e => { st.profile[map[id]] = e.target.value; S.save(st); render(); });
   });
 
-  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  document.getElementById('printBtn').addEventListener('click', () => {
+    const origTitle = document.title;
+    const cleanName = cleanTitleName(st.profile.name);
+    document.title = cleanName
+      ? `Laporan Nilai Rapor - ${cleanName}`
+      : 'Laporan Nilai Rapor Semester 1-5 - HitungRapor';
+    const restore = () => {
+      document.title = origTitle;
+      window.removeEventListener('afterprint', restore);
+    };
+    window.addEventListener('afterprint', restore);
+    window.print();
+    setTimeout(restore, 1500);
+  });
   document.getElementById('waBtn').addEventListener('click', () => {
     const meta = S.getLevelMeta(st.level);
     const a = S.computeAnalytics(st);
@@ -67,7 +97,8 @@
     const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const aTag = document.createElement('a');
     aTag.href = URL.createObjectURL(blob);
-    aTag.download = 'laporan_nilai_rapor.csv';
+    const slug = slugifyName(st.profile.name);
+    aTag.download = slug ? `laporan-nilai-rapor-${slug}.csv` : 'laporan-nilai-rapor.csv';
     aTag.click();
     UI.toast('CSV berhasil diunduh');
   });
@@ -84,7 +115,8 @@
     const url = URL.createObjectURL(blob);
     const aTag = document.createElement('a');
     aTag.href = url;
-    aTag.download = `cadangan-hitungrapor-${today}.txt`;
+    const slug = slugifyName(st.profile.name);
+    aTag.download = slug ? `cadangan-hitungrapor-${slug}-${today}.txt` : `cadangan-hitungrapor-${today}.txt`;
     aTag.click();
     URL.revokeObjectURL(url);
     UI.toast('File cadangan (.txt) berhasil disimpan');
