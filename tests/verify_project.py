@@ -86,6 +86,12 @@ def main() -> int:
     check("Penolakan skor TKA SMA 0-199 aktif", "Skor TKA SMA tidak boleh 0–199" in sim_text)
     check("Toast validasi simulasi memakai tipe error", sim_text.count(", 'error')") >= 4)
 
+    # 5b. Modal peringatan hapus mata pelajaran
+    input_text = (ROOT / "assets/js/pages/input-nilai.js").read_text(encoding="utf-8")
+    check("Modal konfirmasi hapus mapel tersedia", "deleteSubjectModal" in input_text and "openDeleteModal" in input_text)
+    check("Checkbox Jangan ingatkan saya lagi tersedia", "Jangan ingatkan saya lagi" in input_text and "skipDeleteWarnCheck" in input_text)
+    check("Preferensi skip peringatan disimpan di localStorage", "hitungrapor_skip_delete_subject_warn_v1" in input_text)
+
     # 6. Verifikasi matematis logika rata-rata & simulasi (cermin dari state.js)
     # SD KKA disabled semesters [0, 1] tidak boleh ikut dihitung
     def calc_avg(scores, weights, weighted=False, disabled=()):

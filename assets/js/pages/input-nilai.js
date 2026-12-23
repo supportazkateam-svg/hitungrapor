@@ -6,6 +6,113 @@
   let catFilter = 'Semua';
   let query = '';
 
+  const SKIP_DELETE_WARN_KEY = 'hitungrapor_skip_delete_subject_warn_v1';
+
+  function shouldSkipDeleteWarn() {
+    try {
+      return localStorage.getItem(SKIP_DELETE_WARN_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setSkipDeleteWarn() {
+    try {
+      localStorage.setItem(SKIP_DELETE_WARN_KEY, '1');
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function deleteSubject(subjId) {
+    const target = st.subjects.find(x => x.id === subjId);
+    if (!target) return;
+    st.subjects = st.subjects.filter(x => x.id !== subjId);
+    S.save(st);
+    render();
+    UI.toast(`"${target.name}" dihapus`);
+  }
+
+  function openDeleteModal(subj) {
+    const existing = document.getElementById('deleteSubjectModal');
+    if (existing) existing.remove();
+
+    const filledCount = subj.scores.filter((v, i) => !S.isSemesterDisabled(st.level, subj, i) && S.isValidScore(v)).length;
+    const filledNotice = filledCount > 0
+      ? ` Saat ini sudah ada <strong>${filledCount} nilai semester</strong> yang tersimpan pada mapel ini dan akan ikut terhapus.`
+      : '';
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'deleteSubjectModal';
+    backdrop.className = 'no-print fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'deleteSubjectTitle');
+
+    backdrop.innerHTML = `
+      <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="deleteSubjectTitle" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Hapus Mata Pelajaran?</h2>
+            <p class="text-xs font-semibold text-rose-600 mt-0.5">Konfirmasi penghapusan mapel</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Anda yakin ingin menghapus <strong class="text-slate-900">${S.escHtml(subj.name)}</strong> dari daftar mata pelajaran?${filledNotice} Perubahan ini langsung memengaruhi perhitungan rata-rata rapor.
+        </p>
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+          <input type="checkbox" id="skipDeleteWarnCheck" class="w-4 h-4 rounded accent-[#0FA4B6] cursor-pointer" />
+          <span class="text-xs sm:text-sm font-semibold text-slate-700">Jangan ingatkan saya lagi</span>
+        </label>
+        <div class="flex flex-col-reverse sm:flex-row gap-2 pt-1">
+          <button id="cancelDeleteSubjBtn" type="button" class="flex-1 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            Batal
+          </button>
+          <button id="confirmDeleteSubjBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Hapus Mapel</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+    if (window.lucide) lucide.createIcons();
+
+    const closeModal = () => {
+      document.removeEventListener('keydown', onKey);
+      backdrop.remove();
+    };
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeModal();
+    };
+    document.addEventListener('keydown', onKey);
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    const cancelBtn = document.getElementById('cancelDeleteSubjBtn');
+    const confirmBtn = document.getElementById('confirmDeleteSubjBtn');
+    const skipCheck = document.getElementById('skipDeleteWarnCheck');
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', closeModal);
+      cancelBtn.focus();
+    }
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        if (skipCheck && skipCheck.checked) setSkipDeleteWarn();
+        closeModal();
+        deleteSubject(subj.id);
+      });
+    }
+  }
+
   function render() {
     const meta = S.getLevelMeta(st.level);
     const a = S.computeAnalytics(st);
@@ -53,7 +160,7 @@
             `;
           }).join('')}
           <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums bg-cyan-50 text-[#0A7E8E]">${S.fmt(subj.avg)}</span></td>
-          <td class="py-2.5 px-3 text-center"><button data-del="${subj.id}" class="del-btn p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+          <td class="py-2.5 px-3 text-center"><button type="button" data-del="${subj.id}" aria-label="Hapus ${S.escHtml(subj.name)}" title="Hapus mata pelajaran" class="del-btn p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
         </tr>
       `;
     }).join('');
@@ -95,10 +202,13 @@
 
     document.querySelectorAll('.del-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        st.subjects = st.subjects.filter(x => x.id !== btn.dataset.del);
-        S.save(st);
-        render();
-        UI.toast('Mata pelajaran dihapus');
+        const subj = st.subjects.find(x => x.id === btn.dataset.del);
+        if (!subj) return;
+        if (shouldSkipDeleteWarn()) {
+          deleteSubject(subj.id);
+        } else {
+          openDeleteModal(subj);
+        }
       });
     });
 
