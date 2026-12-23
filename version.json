@@ -1,0 +1,22 @@
+{
+  "version": "2.2.0",
+  "releasedAt": "2026-12-23",
+  "title": "Peringatan Hapus Mapel & Cek Pembaruan Aplikasi",
+  "highlights": [
+    "Modal konfirmasi saat menghapus mata pelajaran lengkap dengan opsi \"Jangan ingatkan saya lagi\".",
+    "Tombol \"Cek versi terbaru\" di bagian bawah halaman untuk memeriksa pembaruan, melihat catatan rilis, dan memperbarui aplikasi secara otomatis.",
+    "Pembaruan cache PWA (v2) agar perubahan terbaru langsung aktif tanpa perlu menghapus cache browser secara manual."
+  ],
+  "previous": [
+    {
+      "version": "2.1.0",
+      "releasedAt": "2026-12-23",
+      "title": "Dukungan Offline PWA & Validasi TKA",
+      "highlights": [
+        "Dukungan akses offline menggunakan Service Worker (PWA).",
+        "Ikon silang merah pada notifikasi error validasi nilai dan impor cadangan.",
+        "Penolakan otomatis skor TKA SMA 0–199 agar sesuai skala resmi 200–800."
+      ]
+    }
+  ]
+}

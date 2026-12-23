@@ -1,4 +1,5 @@
 window.KR_CONFIG = {
+  APP_VERSION: '2.2.0',
   STORAGE_KEY: 'kalkulator_rapor_pro_multipage_v2',
 
   LEVEL_LABELS: {

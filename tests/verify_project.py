@@ -33,6 +33,7 @@ def main() -> int:
         "laporan/index.html",
         "privasi/index.html",
         "sw.js",
+        "version.json",
         "site.webmanifest",
         "vercel.json",
         "robots.txt",
@@ -50,7 +51,7 @@ def main() -> int:
         check(f"File ada: {rel}", (ROOT / rel).exists())
 
     # 2. Validasi JSON config
-    for jf in ("vercel.json", "site.webmanifest"):
+    for jf in ("vercel.json", "site.webmanifest", "version.json"):
         try:
             json.loads((ROOT / jf).read_text(encoding="utf-8"))
             check(f"JSON valid: {jf}", True)
@@ -59,7 +60,9 @@ def main() -> int:
 
     vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
     sw_headers = [h for h in vercel.get("headers", []) if h.get("source") == "/sw.js"]
+    ver_headers = [h for h in vercel.get("headers", []) if h.get("source") == "/version.json"]
     check("Header cache /sw.js ada di vercel.json", bool(sw_headers))
+    check("Header no-store /version.json ada di vercel.json", bool(ver_headers))
 
     # 3. Semua aset APP_SHELL di sw.js benar-benar ada di disk
     sw_text = (ROOT / "sw.js").read_text(encoding="utf-8")
@@ -73,10 +76,15 @@ def main() -> int:
             missing_shell.append(item)
     check("Semua aset APP_SHELL sw.js tersedia", not missing_shell, f"hilang: {missing_shell}")
 
-    # 4. Registrasi SW & toast error di ui.js
+    # 4. Registrasi SW, versi & toast error di ui.js
     ui_text = (ROOT / "assets/js/ui.js").read_text(encoding="utf-8")
-    check("STORAGE_KEY tetap terjaga", "kalkulator_rapor_pro_multipage_v2" in (ROOT / "assets/js/config.js").read_text(encoding="utf-8"))
+    cfg_text = (ROOT / "assets/js/config.js").read_text(encoding="utf-8")
+    ver_data = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
+    check("STORAGE_KEY tetap terjaga", "kalkulator_rapor_pro_multipage_v2" in cfg_text)
+    check("APP_VERSION sinkron dengan version.json", f"APP_VERSION: '{ver_data.get('version')}'" in cfg_text)
+    check("Cache SW sudah naik ke hitungrapor-v2", "hitungrapor-v2" in sw_text and "SKIP_WAITING" in sw_text)
     check("ui.js mendaftarkan Service Worker /sw.js", "serviceWorker" in ui_text and "/sw.js" in ui_text)
+    check("ui.js menyediakan tombol Cek versi terbaru", "Cek versi terbaru" in ui_text and "checkForAppUpdate" in ui_text)
     check("ui.js mendukung toast error ikon silang merah", "type = 'success'" in ui_text and "x-circle" in ui_text)
 
     # 5. Aturan skala TKA & validasi SMA 200-800

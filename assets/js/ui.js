@@ -3,8 +3,10 @@ window.KR_UI = (function () {
   const S = window.KR_STATE;
   let toastTimer = null;
   let scrollBound = false;
+  let swRegistration = null;
   const PRIVACY_NOTICE_KEY = 'hitungrapor_privacy_notice_seen_v1';
   const TKA_RELEASE_KEY = 'hitungrapor_tka_release_modal_seen_v1';
+  const JUST_UPDATED_KEY = 'hitungrapor_just_updated_v1';
 
   const NAV_ITEMS = [
     { key: 'jenjang', label: 'Jenjang', href: '/jenjang', icon: 'school' },
@@ -51,6 +53,220 @@ window.KR_UI = (function () {
     }
   }
 
+  function compareVersions(a, b) {
+    const pa = String(a || '0').split('.').map(n => parseInt(n, 10) || 0);
+    const pb = String(b || '0').split('.').map(n => parseInt(n, 10) || 0);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const diff = (pa[i] || 0) - (pb[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  }
+
+  async function applyAppUpdate(targetVersion) {
+    try {
+      sessionStorage.setItem(JUST_UPDATED_KEY, String(targetVersion || C.APP_VERSION || ''));
+    } catch (e) {
+      // Ignore storage errors
+    }
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = swRegistration || await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          await reg.update().catch(() => {});
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        }
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+    } catch (e) {
+      // Proceed to reload even if cache cleanup fails
+    }
+    window.location.reload();
+  }
+
+  function renderUpdateModal(state) {
+    const existing = document.getElementById('appUpdateModal');
+    if (existing) existing.remove();
+
+    const localVer = C.APP_VERSION || '2.2.0';
+    const backdrop = document.createElement('div');
+    backdrop.id = 'appUpdateModal';
+    backdrop.className = 'no-print fixed inset-0 z-[75] modal-backdrop flex items-center justify-center p-4';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'appUpdateTitle');
+
+    const renderHighlights = (items) => {
+      if (!Array.isArray(items) || !items.length) return '';
+      return `
+        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 list-disc pl-4">
+          ${items.map(item => `<li>${S.escHtml(item)}</li>`).join('')}
+        </ul>
+      `;
+    };
+
+    let bodyHtml = '';
+    if (state.status === 'loading') {
+      bodyHtml = `
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-cyan-50 border border-cyan-200 text-[#0A7E8E] flex items-center justify-center shrink-0">
+            <i data-lucide="refresh-cw" class="w-5 h-5 animate-spin"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="appUpdateTitle" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Memeriksa Versi Terbaru…</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Versi terpasang saat ini: v${S.escHtml(localVer)}</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600">Mohon tunggu sebentar selagi kami mengecek pembaruan dari server.</p>
+      `;
+    } else if (state.status === 'error') {
+      bodyHtml = `
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+            <i data-lucide="wifi-off" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="appUpdateTitle" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Gagal Memeriksa Pembaruan</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Versi saat ini: v${S.escHtml(localVer)}</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed">Tidak dapat terhubung ke server untuk memeriksa versi terbaru. Pastikan koneksi internet aktif lalu coba lagi.</p>
+        <div class="flex flex-col-reverse sm:flex-row gap-2 pt-1">
+          <button id="closeUpdateModalBtn" type="button" class="flex-1 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-xl transition">Tutup</button>
+          <button id="retryUpdateCheckBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#0FA4B6] hover:bg-[#0A7E8E] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>Coba Lagi</span>
+          </button>
+        </div>
+      `;
+    } else {
+      const remote = state.data || {};
+      const remoteVer = remote.version || localVer;
+      const hasUpdate = state.status === 'available';
+      const prevList = Array.isArray(remote.previous) ? remote.previous : [];
+      const prevHtml = prevList.length ? `
+        <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+          <summary class="text-xs font-bold text-slate-600 cursor-pointer select-none">Riwayat pembaruan sebelumnya</summary>
+          <div class="mt-2.5 space-y-3">
+            ${prevList.map(p => `
+              <div class="space-y-1">
+                <div class="text-xs font-bold text-slate-800">v${S.escHtml(p.version)} ${p.releasedAt ? `· ${S.escHtml(p.releasedAt)}` : ''} — ${S.escHtml(p.title || '')}</div>
+                ${renderHighlights(p.highlights)}
+              </div>
+            `).join('')}
+          </div>
+        </details>
+      ` : '';
+
+      bodyHtml = `
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl ${hasUpdate ? 'bg-cyan-50 border-cyan-200 text-[#0A7E8E]' : 'bg-emerald-50 border-emerald-200 text-emerald-700'} border flex items-center justify-center shrink-0">
+            <i data-lucide="${hasUpdate ? 'download-cloud' : 'check-circle-2'}" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide ${hasUpdate ? 'bg-cyan-100 text-[#0A7E8E] border-cyan-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'} border mb-1">${hasUpdate ? 'Pembaruan Tersedia' : 'Sudah Terbaru'}</span>
+            <h2 id="appUpdateTitle" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">${hasUpdate ? `Versi Baru v${S.escHtml(remoteVer)} Tersedia!` : `HitungRapor Sudah Versi Terbaru (v${S.escHtml(localVer)})`}</h2>
+            <p class="text-xs text-slate-500 mt-0.5">${hasUpdate ? `Terpasang: v${S.escHtml(localVer)} → Terbaru: v${S.escHtml(remoteVer)}` : ''}${remote.releasedAt ? `${hasUpdate ? ' · ' : ''}Rilis ${S.escHtml(remote.releasedAt)}` : ''}</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 max-h-60 overflow-y-auto">
+          <div class="text-xs font-extrabold text-slate-800">${S.escHtml(remote.title || `Catatan Rilis v${remoteVer}`)}</div>
+          ${renderHighlights(remote.highlights)}
+        </div>
+        ${prevHtml}
+        <div class="flex flex-col-reverse sm:flex-row gap-2 pt-1">
+          ${hasUpdate ? `
+            <button id="closeUpdateModalBtn" type="button" class="flex-1 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-xl transition">Nanti Saja</button>
+            <button id="applyUpdateBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#0FA4B6] hover:bg-[#0A7E8E] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Perbarui Sekarang</span>
+            </button>
+          ` : `
+            <button id="applyUpdateBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-xl transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Muat Ulang Paksa</span>
+            </button>
+            <button id="closeUpdateModalBtn" type="button" class="flex-1 inline-flex items-center justify-center bg-[#0FA4B6] hover:bg-[#0A7E8E] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition">Tutup</button>
+          `}
+        </div>
+      `;
+    }
+
+    backdrop.innerHTML = `<div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4">${bodyHtml}</div>`;
+    document.body.appendChild(backdrop);
+    if (window.lucide) lucide.createIcons();
+
+    const closeModal = () => {
+      document.removeEventListener('keydown', onKey);
+      backdrop.remove();
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape' && state.status !== 'loading') closeModal();
+    };
+    document.addEventListener('keydown', onKey);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop && state.status !== 'loading') closeModal();
+    });
+
+    const closeBtn = document.getElementById('closeUpdateModalBtn');
+    const retryBtn = document.getElementById('retryUpdateCheckBtn');
+    const applyBtn = document.getElementById('applyUpdateBtn');
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (retryBtn) retryBtn.addEventListener('click', () => checkForAppUpdate());
+    if (applyBtn) {
+      applyBtn.addEventListener('click', () => {
+        applyBtn.disabled = true;
+        applyBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4 animate-spin"></i><span>Memperbarui…</span>';
+        if (window.lucide) lucide.createIcons();
+        applyAppUpdate(state.data && state.data.version ? state.data.version : localVer);
+      });
+    }
+  }
+
+  async function checkForAppUpdate() {
+    renderUpdateModal({ status: 'loading' });
+    const localVer = C.APP_VERSION || '2.2.0';
+    try {
+      let hasWaitingSW = false;
+      if ('serviceWorker' in navigator) {
+        const reg = swRegistration || await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          swRegistration = reg;
+          await reg.update().catch(() => {});
+          hasWaitingSW = Boolean(reg.waiting);
+        }
+      }
+      const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const isNewer = compareVersions(data.version, localVer) > 0;
+      renderUpdateModal({
+        status: (isNewer || hasWaitingSW) ? 'available' : 'up-to-date',
+        data
+      });
+    } catch (e) {
+      renderUpdateModal({ status: 'error' });
+    }
+  }
+
+  function maybeShowJustUpdatedToast() {
+    try {
+      const updatedVer = sessionStorage.getItem(JUST_UPDATED_KEY);
+      if (updatedVer) {
+        sessionStorage.removeItem(JUST_UPDATED_KEY);
+        toast(`Aplikasi diperbarui ke versi v${updatedVer}`);
+      }
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
   function renderFooter() {
     if (document.getElementById('appFooter')) return;
     const footer = document.createElement('footer');
@@ -67,6 +283,12 @@ window.KR_UI = (function () {
         </span>
         <span aria-hidden="true">&middot;</span>
         <a href="/privasi" class="font-semibold text-slate-500 hover:text-[#0A7E8E] underline decoration-slate-300 underline-offset-2">Kebijakan Privasi</a>
+        <span aria-hidden="true">&middot;</span>
+        <button id="checkUpdateBtn" type="button" class="inline-flex items-center gap-1 font-semibold text-slate-500 hover:text-[#0A7E8E] underline decoration-slate-300 underline-offset-2 cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Cek versi terbaru</span>
+          <span class="text-[11px] font-bold text-slate-400">(v${S.escHtml(C.APP_VERSION || '2.2.0')})</span>
+        </button>
       </div>
     `;
     const main = document.querySelector('main');
@@ -74,6 +296,10 @@ window.KR_UI = (function () {
       main.parentNode.insertBefore(footer, main.nextSibling);
     } else {
       document.body.appendChild(footer);
+    }
+    const checkBtn = document.getElementById('checkUpdateBtn');
+    if (checkBtn) {
+      checkBtn.addEventListener('click', () => checkForAppUpdate());
     }
   }
 
@@ -278,6 +504,7 @@ window.KR_UI = (function () {
     renderBottomNav(activePage);
     maybeShowPrivacyModal(activePage);
     maybeShowTkaReleaseModal(activePage);
+    maybeShowJustUpdatedToast();
     if (window.lucide) lucide.createIcons();
   }
 
@@ -358,7 +585,9 @@ window.KR_UI = (function () {
     if (!('serviceWorker' in navigator)) return;
     if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
+      navigator.serviceWorker.register('/sw.js').then((reg) => {
+        swRegistration = reg;
+      }).catch(() => {
         // Ignore registration errors silently on restricted browsers
       });
     }, { once: true });
@@ -366,5 +595,5 @@ window.KR_UI = (function () {
 
   registerServiceWorker();
 
-  return { renderHeader, toast, renderChart };
+  return { renderHeader, toast, renderChart, checkForAppUpdate };
 })();
