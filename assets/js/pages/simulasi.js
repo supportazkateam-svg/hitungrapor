@@ -143,8 +143,20 @@
         }
         const n = Number(raw);
         if (!Number.isFinite(n) || n < sc.min || n > sc.max) {
-          e.target.classList.add('invalid');
-          if (showError) UI.toast(`Skor TKA ${st.level} harus ${sc.label}`);
+          if (showError) {
+            e.target.value = '';
+            e.target.classList.remove('invalid');
+            delete t.scores[st.level][key];
+            S.save(st);
+            renderTkaSummary();
+            if (sc.isIRT && Number.isFinite(n) && n < sc.min) {
+              UI.toast('Skor TKA SMA tidak boleh 0–199 (skala 200–800)');
+            } else {
+              UI.toast(`Skor TKA ${st.level} harus ${sc.label}`);
+            }
+          } else {
+            e.target.classList.add('invalid');
+          }
           return;
         }
         e.target.classList.remove('invalid');
