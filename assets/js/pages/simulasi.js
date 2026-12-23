@@ -52,7 +52,8 @@
 
   function getTkaWeight() {
     const tka = ensureTkaState();
-    return Math.min(50, Math.max(0, Number(tka.weights[st.level]) || 0));
+    const w = Math.min(100, Math.max(0, Number(tka.weights[st.level]) || 0));
+    return Math.round(w * 10) / 10;
   }
 
   function renderTkaInputs() {
@@ -113,13 +114,18 @@
     if (lvlTag) lvlTag.textContent = st.level === 'SMA' ? 'SMA / MA · SNBP (5 Mapel)' : `${st.level === 'SD' ? 'SD / MI' : 'SMP / MTs'} · SPMB (2 Mapel)`;
     if (roleHint) roleHint.textContent = TKA_ROLE_TEXT[st.level] || TKA_ROLE_TEXT.SMA;
 
+    const fmtPct = (v) => Number.isInteger(v) ? String(v) : v.toFixed(1);
     const slider = document.getElementById('tkaWeightSlider');
     const wLabel = document.getElementById('tkaWeightLabel');
+    const raporWInp = document.getElementById('tkaRaporWeightInput');
+    const tkaWInp = document.getElementById('tkaWeightInput');
     if (slider) slider.value = String(tkaW);
-    if (wLabel) wLabel.textContent = tkaW === 0 ? '100% Rapor · Validator Murni' : `${raporW}% Rapor · ${tkaW}% TKA`;
+    if (raporWInp && document.activeElement !== raporWInp) raporWInp.value = fmtPct(raporW);
+    if (tkaWInp && document.activeElement !== tkaWInp) tkaWInp.value = fmtPct(tkaW);
+    if (wLabel) wLabel.textContent = tkaW === 0 ? '100% Rapor · Validator Murni' : `${fmtPct(raporW)}% Rapor · ${fmtPct(tkaW)}% TKA`;
 
     document.querySelectorAll('.tka-preset').forEach(btn => {
-      const act = Number(btn.dataset.tkaw) === tkaW;
+      const act = Math.abs(Number(btn.dataset.tkaw) - tkaW) < 0.01;
       btn.className = act
         ? 'tka-preset px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#0FA4B6] bg-[#0FA4B6] text-white transition'
         : 'tka-preset px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition';
@@ -229,13 +235,54 @@
   document.getElementById('targetCampusInput').addEventListener('input', e => { st.profile.targetCampus = e.target.value; S.save(st); });
   document.querySelectorAll('.scope-btn').forEach(btn => btn.addEventListener('click', () => { st.simScope = btn.dataset.scope; S.save(st); render(); }));
 
+  function setTkaWeight(rawTkaW) {
+    const n = Number(rawTkaW);
+    if (!Number.isFinite(n)) return;
+    const clamped = Math.round(Math.min(100, Math.max(0, n)) * 10) / 10;
+    const tka = ensureTkaState();
+    tka.weights[st.level] = clamped;
+    S.save(st);
+    renderTkaSummary();
+  }
+
   const tkaSlider = document.getElementById('tkaWeightSlider');
   if (tkaSlider) {
-    tkaSlider.addEventListener('input', e => {
-      const tka = ensureTkaState();
-      tka.weights[st.level] = Number(e.target.value);
-      S.save(st);
-      renderTkaSummary();
+    tkaSlider.addEventListener('input', e => setTkaWeight(e.target.value));
+  }
+
+  const tkaWInp = document.getElementById('tkaWeightInput');
+  if (tkaWInp) {
+    tkaWInp.addEventListener('input', e => {
+      if (e.target.value.trim() === '') return;
+      const n = Number(e.target.value);
+      if (Number.isFinite(n) && n >= 0 && n <= 100) setTkaWeight(n);
+    });
+    tkaWInp.addEventListener('change', e => {
+      const n = Number(e.target.value);
+      if (!Number.isFinite(n) || n < 0 || n > 100) {
+        UI.toast('Bobot TKA harus 0–100%');
+        renderTkaSummary();
+        return;
+      }
+      setTkaWeight(n);
+    });
+  }
+
+  const tkaRaporWInp = document.getElementById('tkaRaporWeightInput');
+  if (tkaRaporWInp) {
+    tkaRaporWInp.addEventListener('input', e => {
+      if (e.target.value.trim() === '') return;
+      const n = Number(e.target.value);
+      if (Number.isFinite(n) && n >= 0 && n <= 100) setTkaWeight(100 - n);
+    });
+    tkaRaporWInp.addEventListener('change', e => {
+      const n = Number(e.target.value);
+      if (!Number.isFinite(n) || n < 0 || n > 100) {
+        UI.toast('Bobot Rapor harus 0–100%');
+        renderTkaSummary();
+        return;
+      }
+      setTkaWeight(100 - n);
     });
   }
 

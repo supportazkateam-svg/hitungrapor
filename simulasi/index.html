@@ -159,7 +159,17 @@
               <label for="tkaWeightSlider" class="text-xs font-extrabold uppercase tracking-wide text-slate-600">Simulasi Bobot Rapor vs TKA</label>
               <span id="tkaWeightLabel" class="text-xs font-extrabold text-[#0A7E8E] tabular-nums">60% Rapor · 40% TKA</span>
             </div>
-            <input id="tkaWeightSlider" type="range" min="0" max="50" step="5" value="40" class="w-full range-teal" />
+            <input id="tkaWeightSlider" type="range" min="0" max="100" step="1" value="40" class="w-full range-teal" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="tkaRaporWeightInput" class="block text-[11px] font-bold text-slate-600 mb-1">Bobot Rapor (%)</label>
+                <input id="tkaRaporWeightInput" type="number" min="0" max="100" step="0.5" value="60" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-bold tabular-nums text-[#0B4A6F] focus:outline-none focus:border-[#0FA4B6]" />
+              </div>
+              <div>
+                <label for="tkaWeightInput" class="block text-[11px] font-bold text-slate-600 mb-1">Bobot TKA (%)</label>
+                <input id="tkaWeightInput" type="number" min="0" max="100" step="0.5" value="40" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-bold tabular-nums text-indigo-700 focus:outline-none focus:border-[#0FA4B6]" />
+              </div>
+            </div>
             <div class="flex flex-wrap gap-1.5">
               <button type="button" data-tkaw="0" class="tka-preset px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">Validator Murni (0%)</button>
               <button type="button" data-tkaw="20" class="tka-preset px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">80 / 20 (Contoh Sumut/Jambi)</button>
