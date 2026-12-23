@@ -73,24 +73,31 @@
     }).join('');
 
     grid.querySelectorAll('.tka-inp').forEach(inp => {
-      inp.addEventListener('change', e => {
+      const updateScore = (e, showError) => {
         const key = e.target.dataset.tkakey;
         const raw = e.target.value.trim();
         const t = ensureTkaState();
         if (raw === '') {
+          e.target.classList.remove('invalid');
           delete t.scores[st.level][key];
-        } else {
-          const n = Number(raw);
-          if (!Number.isFinite(n) || n < 0 || n > 100) {
-            UI.toast('Nilai TKA harus 0–100');
-            renderTkaSummary();
-            return;
-          }
-          t.scores[st.level][key] = Math.round(n * 10) / 10;
+          S.save(st);
+          renderTkaSummary();
+          return;
         }
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n < 0 || n > 100) {
+          e.target.classList.add('invalid');
+          if (showError) UI.toast('Nilai TKA harus 0–100');
+          return;
+        }
+        e.target.classList.remove('invalid');
+        t.scores[st.level][key] = Math.round(n * 10) / 10;
         S.save(st);
         renderTkaSummary();
-      });
+      };
+
+      inp.addEventListener('input', e => updateScore(e, false));
+      inp.addEventListener('change', e => updateScore(e, true));
     });
   }
 
