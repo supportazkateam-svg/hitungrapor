@@ -74,7 +74,7 @@
         if (raw === '') s.scores[sem] = null;
         else {
           const n = Number(raw);
-          if (!Number.isFinite(n) || n < 0 || n > 100) { e.target.classList.add('invalid'); UI.toast('Nilai harus 0–100'); return; }
+          if (!Number.isFinite(n) || n < 0 || n > 100) { e.target.classList.add('invalid'); UI.toast('Nilai harus 0–100', 'error'); return; }
           s.scores[sem] = Math.round(n * 10) / 10;
         }
         S.save(st);
@@ -86,7 +86,7 @@
       inp.addEventListener('change', e => {
         const s = st.subjects.find(x => x.id === e.target.dataset.id);
         const n = Number(e.target.value);
-        if (!s || !Number.isFinite(n) || n < 0.5 || n > 5) { UI.toast('Bobot harus 0.5–5.0'); render(); return; }
+        if (!s || !Number.isFinite(n) || n < 0.5 || n > 5) { UI.toast('Bobot harus 0.5–5.0', 'error'); render(); return; }
         s.weight = Math.round(n * 10) / 10;
         S.save(st);
         render();

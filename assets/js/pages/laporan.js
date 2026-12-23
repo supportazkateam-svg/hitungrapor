@@ -181,13 +181,13 @@
         render();
         UI.toast(`Cadangan berhasil dipulihkan (${sanitizedSubjects.length} mapel)`);
       } catch (err) {
-        UI.toast('Gagal impor: pastikan file adalah cadangan (.txt / .json) HitungRapor yang valid.');
+        UI.toast('Gagal impor: pastikan file adalah cadangan (.txt / .json) HitungRapor yang valid.', 'error');
       } finally {
         if (backupInput) backupInput.value = '';
       }
     };
     reader.onerror = () => {
-      UI.toast('Gagal membaca file cadangan.');
+      UI.toast('Gagal membaca file cadangan.', 'error');
       if (backupInput) backupInput.value = '';
     };
     reader.readAsText(file);

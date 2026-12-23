@@ -281,15 +281,25 @@ window.KR_UI = (function () {
     if (window.lucide) lucide.createIcons();
   }
 
-  function toast(msg) {
+  function toast(msg, type = 'success') {
     let el = document.getElementById('appToast');
     if (!el) {
       el = document.createElement('div');
       el.id = 'appToast';
-      el.className = 'no-print fixed left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-xl';
+      el.className = 'no-print fixed left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 bg-slate-900 border border-transparent text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-xl';
       el.style.bottom = 'calc(86px + env(safe-area-inset-bottom, 0px))';
-      el.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i><span id="appToastText"></span>`;
+      el.innerHTML = `<span id="appToastIconWrap" class="inline-flex shrink-0"></span><span id="appToastText"></span>`;
       document.body.appendChild(el);
+    }
+    const isError = type === 'error';
+    el.setAttribute('role', isError ? 'alert' : 'status');
+    el.classList.toggle('border-rose-500/40', isError);
+    el.classList.toggle('border-transparent', !isError);
+    const iconWrap = document.getElementById('appToastIconWrap');
+    if (iconWrap) {
+      iconWrap.innerHTML = isError
+        ? '<i data-lucide="x-circle" class="w-4 h-4 text-rose-400"></i>'
+        : '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>';
     }
     document.getElementById('appToastText').textContent = msg;
     el.classList.remove('hidden');
@@ -299,7 +309,7 @@ window.KR_UI = (function () {
     toastTimer = setTimeout(() => {
       el.classList.add('hidden');
       el.classList.remove('flex');
-    }, 2400);
+    }, isError ? 3000 : 2400);
   }
 
   function renderChart(canvasId, prevChart, st, analytics, sim) {

@@ -150,9 +150,9 @@
             S.save(st);
             renderTkaSummary();
             if (sc.isIRT && Number.isFinite(n) && n < sc.min) {
-              UI.toast('Skor TKA SMA tidak boleh 0–199 (skala 200–800)');
+              UI.toast('Skor TKA SMA tidak boleh 0–199 (skala 200–800)', 'error');
             } else {
-              UI.toast(`Skor TKA ${st.level} harus ${sc.label}`);
+              UI.toast(`Skor TKA ${st.level} harus ${sc.label}`, 'error');
             }
           } else {
             e.target.classList.add('invalid');
@@ -377,7 +377,7 @@
     tkaWInp.addEventListener('change', e => {
       const n = Number(e.target.value);
       if (!Number.isFinite(n) || n < 0 || n > 100) {
-        UI.toast('Bobot TKA harus 0–100%');
+        UI.toast('Bobot TKA harus 0–100%', 'error');
         renderTkaSummary();
         return;
       }
@@ -395,7 +395,7 @@
     tkaRaporWInp.addEventListener('change', e => {
       const n = Number(e.target.value);
       if (!Number.isFinite(n) || n < 0 || n > 100) {
-        UI.toast('Bobot Rapor harus 0–100%');
+        UI.toast('Bobot Rapor harus 0–100%', 'error');
         renderTkaSummary();
         return;
       }
