@@ -56,6 +56,47 @@
     return Math.round(w * 10) / 10;
   }
 
+  const numAnimFrames = new Map();
+  const numLastValues = new Map();
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animateNumber(el, targetVal, formatter, duration = 260) {
+    if (!el) return;
+    if (numAnimFrames.has(el)) {
+      cancelAnimationFrame(numAnimFrames.get(el));
+      numAnimFrames.delete(el);
+    }
+    if (targetVal === null || targetVal === undefined || !Number.isFinite(targetVal)) {
+      numLastValues.delete(el);
+      el.textContent = '-';
+      return;
+    }
+    const prevVal = numLastValues.get(el);
+    if (prefersReducedMotion || prevVal === undefined || Math.abs(targetVal - prevVal) < 0.005) {
+      numLastValues.set(el, targetVal);
+      el.textContent = formatter(targetVal);
+      return;
+    }
+    const startVal = prevVal;
+    const startTime = performance.now();
+    numLastValues.set(el, targetVal);
+
+    function step(now) {
+      const progress = Math.min(1, (now - startTime) / duration);
+      // ease-out cubic: cepat di awal, melambat halus di akhir
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = startVal + (targetVal - startVal) * eased;
+      el.textContent = formatter(current);
+      if (progress < 1) {
+        numAnimFrames.set(el, requestAnimationFrame(step));
+      } else {
+        el.textContent = formatter(targetVal);
+        numAnimFrames.delete(el);
+      }
+    }
+    numAnimFrames.set(el, requestAnimationFrame(step));
+  }
+
   function renderTkaInputs() {
     const tka = ensureTkaState();
     const list = TKA_SUBJECTS[st.level] || TKA_SUBJECTS.SMA;
@@ -138,8 +179,9 @@
         : 'tka-preset px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition';
     });
 
-    document.getElementById('tkaRaporAvg').textContent = S.fmt(raporAvg);
-    document.getElementById('tkaAvgVal').textContent = S.fmt(tkaAvg);
+    const fmtSigned = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}`;
+    animateNumber(document.getElementById('tkaRaporAvg'), raporAvg, v => v.toFixed(2));
+    animateNumber(document.getElementById('tkaAvgVal'), tkaAvg, v => v.toFixed(2));
 
     const diffEl = document.getElementById('tkaDiffVal');
     const badgeEl = document.getElementById('tkaStatusBadge');
@@ -148,11 +190,11 @@
     const combFormula = document.getElementById('tkaCombinedFormula');
 
     if (tkaAvg === null) {
-      diffEl.textContent = '-';
+      animateNumber(diffEl, null, fmtSigned);
       badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600';
       badgeEl.textContent = 'Menunggu Nilai TKA';
       msgEl.textContent = `Masukkan minimal 1 nilai TKA (${validScores.length}/${list.length} terisi) untuk memvalidasi konsistensi nilai rapor Anda.`;
-      combEl.textContent = raporAvg !== null ? S.fmt(raporAvg) : '-';
+      animateNumber(combEl, raporAvg, v => v.toFixed(2));
       combFormula.textContent = tkaW === 0
         ? 'Mode Validator Murni (tidak mengubah skor rapor).'
         : 'Menampilkan rata-rata rapor sampai nilai TKA diisi.';
@@ -160,17 +202,17 @@
     }
 
     if (raporAvg === null) {
-      diffEl.textContent = '-';
+      animateNumber(diffEl, null, fmtSigned);
       badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
       badgeEl.textContent = 'Isi Rapor Dulu';
       msgEl.textContent = `Rata-rata TKA Anda ${tkaAvg.toFixed(2)} (${validScores.length}/${list.length} mapel terisi). Isi nilai rapor di halaman Nilai untuk membandingkan konsistensinya.`;
-      combEl.textContent = '-';
+      animateNumber(combEl, null, v => v.toFixed(2));
       combFormula.textContent = 'Membutuhkan rata-rata rapor untuk simulasi gabungan.';
       return;
     }
 
     const diff = tkaAvg - raporAvg;
-    diffEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)}`;
+    animateNumber(diffEl, diff, fmtSigned);
 
     if (diff > 5) {
       badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
@@ -191,11 +233,11 @@
     }
 
     if (tkaW === 0) {
-      combEl.textContent = S.fmt(raporAvg);
+      animateNumber(combEl, raporAvg, v => v.toFixed(2));
       combFormula.textContent = 'Mode Validator Murni: skor tetap 100% dari rata-rata rapor (TKA hanya pembanding).';
     } else {
       const combined = (raporAvg * raporW + tkaAvg * tkaW) / 100;
-      combEl.textContent = S.fmt(combined);
+      animateNumber(combEl, combined, v => v.toFixed(2));
       combFormula.textContent = `(${raporAvg.toFixed(2)} × ${raporW}%) + (${tkaAvg.toFixed(2)} × ${tkaW}%) = ${combined.toFixed(2)}`;
     }
   }
