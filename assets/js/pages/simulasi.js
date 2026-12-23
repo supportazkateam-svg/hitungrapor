@@ -180,7 +180,7 @@
       .filter(v => typeof v === 'number' && Number.isFinite(v) && v >= scale.min && v <= scale.max);
     const diffLabelEl = document.getElementById('tkaDiffLabel');
     if (diffLabelEl) {
-      diffLabelEl.textContent = scale.isIRT ? 'Predikat TKA (per mapel)' : 'Selisih (TKA−Rapor)';
+      diffLabelEl.textContent = scale.isIRT ? 'Predikat TKA (per mapel)' : 'Selisih (TKA − Rapor)';
     }
 
     const tkaAvg = validScores.length > 0

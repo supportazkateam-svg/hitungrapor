@@ -1,4 +1,5 @@
-const CACHE_NAME = 'hitungrapor-v2';
+const CACHE_NAME = 'hitungrapor-v3';
+const ASSET_VER = '2.2.1';
 
 const APP_SHELL = [
   '/ringkasan',
@@ -8,15 +9,15 @@ const APP_SHELL = [
   '/laporan',
   '/privasi',
   '/site.webmanifest',
-  '/assets/css/styles.css',
-  '/assets/js/config.js',
-  '/assets/js/state.js',
-  '/assets/js/ui.js',
-  '/assets/js/pages/jenjang.js',
-  '/assets/js/pages/ringkasan.js',
-  '/assets/js/pages/input-nilai.js',
-  '/assets/js/pages/simulasi.js',
-  '/assets/js/pages/laporan.js',
+  `/assets/css/styles.css?v=${ASSET_VER}`,
+  `/assets/js/config.js?v=${ASSET_VER}`,
+  `/assets/js/state.js?v=${ASSET_VER}`,
+  `/assets/js/ui.js?v=${ASSET_VER}`,
+  `/assets/js/pages/jenjang.js?v=${ASSET_VER}`,
+  `/assets/js/pages/ringkasan.js?v=${ASSET_VER}`,
+  `/assets/js/pages/input-nilai.js?v=${ASSET_VER}`,
+  `/assets/js/pages/simulasi.js?v=${ASSET_VER}`,
+  `/assets/js/pages/laporan.js?v=${ASSET_VER}`,
   '/assets/favicon.svg',
   '/assets/icon-192.png',
   '/assets/icon-512.png',
@@ -81,7 +82,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets: stale-while-revalidate for fast offline loads
+  // JS & CSS: network-first agar perubahan terbaru langsung aktif saat online, fallback cache saat offline
+  if (url.origin === self.location.origin && (url.pathname.startsWith('/assets/js/') || url.pathname.startsWith('/assets/css/'))) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Same-origin static media/manifest: stale-while-revalidate
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then((cached) => {

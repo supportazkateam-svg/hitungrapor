@@ -94,7 +94,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=2.2.1" />
 </head>
 <body class="min-h-screen flex flex-col">
   <header id="appHeader" class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200"></header>
@@ -190,16 +190,16 @@
               <span id="tkaStatusBadge" class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600">Menunggu Nilai TKA</span>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="p-3 rounded-xl bg-cyan-50/70 border border-cyan-100">
-                <div class="text-[10px] font-bold uppercase text-slate-500">Rata-rata Rapor</div>
+              <div class="p-2.5 sm:p-3 min-w-0 rounded-xl bg-cyan-50/70 border border-cyan-100">
+                <div class="text-[10px] font-bold uppercase leading-tight break-words text-slate-500">Rata-rata Rapor</div>
                 <div id="tkaRaporAvg" class="text-xl sm:text-2xl font-extrabold tabular-nums text-[#0B4A6F] mt-0.5">-</div>
               </div>
-              <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
-                <div class="text-[10px] font-bold uppercase text-slate-500">Rata-rata TKA</div>
+              <div class="p-2.5 sm:p-3 min-w-0 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                <div class="text-[10px] font-bold uppercase leading-tight break-words text-slate-500">Rata-rata TKA</div>
                 <div id="tkaAvgVal" class="text-xl sm:text-2xl font-extrabold tabular-nums text-indigo-700 mt-0.5">-</div>
               </div>
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div id="tkaDiffLabel" class="text-[10px] font-bold uppercase text-slate-500">Selisih (TKA−Rapor)</div>
+              <div class="p-2.5 sm:p-3 min-w-0 rounded-xl bg-slate-50 border border-slate-200">
+                <div id="tkaDiffLabel" class="text-[10px] font-bold uppercase leading-tight break-words text-slate-500">Selisih (TKA − Rapor)</div>
                 <div id="tkaDiffVal" class="text-xl sm:text-2xl font-extrabold tabular-nums text-slate-800 mt-0.5">-</div>
               </div>
             </div>
@@ -215,7 +215,7 @@
           </div>
 
           <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
-            <strong>Catatan Resmi:</strong> Hasil di atas adalah <em>simulasi evaluasi mandiri</em> untuk melihat keselarasan capaian rapor dengan TKA (Permendikdasmen No. 9 Tahun 2025). Selalu rujuk juknis SPMB daerah atau ketentuan resmi SNPMB terbaru.
+            <strong>Catatan Resmi:</strong> Hasil di atas adalah <em class="pr-0.5">simulasi evaluasi mandiri</em> untuk melihat keselarasan capaian rapor dengan TKA (Permendikdasmen No. 9 Tahun 2025). Selalu rujuk juknis SPMB daerah atau ketentuan resmi SNPMB terbaru.
           </div>
         </div>
       </div>
@@ -229,9 +229,9 @@
   </noscript>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="/assets/js/config.js"></script>
-  <script src="/assets/js/state.js"></script>
-  <script src="/assets/js/ui.js"></script>
-  <script src="/assets/js/pages/simulasi.js"></script>
+  <script src="/assets/js/config.js?v=2.2.1"></script>
+  <script src="/assets/js/state.js?v=2.2.1"></script>
+  <script src="/assets/js/ui.js?v=2.2.1"></script>
+  <script src="/assets/js/pages/simulasi.js?v=2.2.1"></script>
 </body>
 </html>

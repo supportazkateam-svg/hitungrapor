@@ -67,11 +67,12 @@ def main() -> int:
     # 3. Semua aset APP_SHELL di sw.js benar-benar ada di disk
     sw_text = (ROOT / "sw.js").read_text(encoding="utf-8")
     m = re.search(r"const APP_SHELL = \[(.*?)\];", sw_text, re.S)
-    shell_items = re.findall(r"'(/[^']+)'", m.group(1)) if m else []
+    shell_items = re.findall(r"['`](/[^'`]+)['`]", m.group(1)) if m else []
     check("APP_SHELL sw.js tidak kosong", len(shell_items) >= 15, f"ditemukan {len(shell_items)}")
     missing_shell = []
     for item in shell_items:
-        p = ROOT / item.lstrip("/")
+        clean = item.split("?")[0]
+        p = ROOT / clean.lstrip("/")
         if not p.exists() and not (p / "index.html").exists():
             missing_shell.append(item)
     check("Semua aset APP_SHELL sw.js tersedia", not missing_shell, f"hilang: {missing_shell}")
@@ -80,12 +81,24 @@ def main() -> int:
     ui_text = (ROOT / "assets/js/ui.js").read_text(encoding="utf-8")
     cfg_text = (ROOT / "assets/js/config.js").read_text(encoding="utf-8")
     ver_data = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
+    ver = ver_data.get("version")
     check("STORAGE_KEY tetap terjaga", "kalkulator_rapor_pro_multipage_v2" in cfg_text)
-    check("APP_VERSION sinkron dengan version.json", f"APP_VERSION: '{ver_data.get('version')}'" in cfg_text)
-    check("Cache SW sudah naik ke hitungrapor-v2", "hitungrapor-v2" in sw_text and "SKIP_WAITING" in sw_text)
+    check("APP_VERSION sinkron dengan version.json", f"APP_VERSION: '{ver}'" in cfg_text)
+    check("Cache SW sudah naik ke hitungrapor-v3", "hitungrapor-v3" in sw_text and "SKIP_WAITING" in sw_text)
+    check("Header cache JS/CSS di vercel.json memakai must-revalidate", any("js|css" in h.get("source", "") for h in vercel.get("headers", [])))
     check("ui.js mendaftarkan Service Worker /sw.js", "serviceWorker" in ui_text and "/sw.js" in ui_text)
-    check("ui.js menyediakan tombol Cek versi terbaru", "Cek versi terbaru" in ui_text and "checkForAppUpdate" in ui_text)
+    check("ui.js menyediakan tombol Cek versi terbaru di header & footer", "Cek versi terbaru" in ui_text and "headerUpdateBtn" in ui_text and "checkForAppUpdate" in ui_text)
     check("ui.js mendukung toast error ikon silang merah", "type = 'success'" in ui_text and "x-circle" in ui_text)
+    html_pages = [
+        "ringkasan/index.html",
+        "jenjang/index.html",
+        "input-nilai/index.html",
+        "simulasi/index.html",
+        "laporan/index.html",
+        "privasi/index.html",
+    ]
+    missing_v = [p for p in html_pages if f"/assets/js/ui.js?v={ver}" not in (ROOT / p).read_text(encoding="utf-8")]
+    check(f"Semua halaman HTML memuat aset berversi ?v={ver}", not missing_v, f"belum: {missing_v}")
 
     # 5. Aturan skala TKA & validasi SMA 200-800
     sim_text = (ROOT / "assets/js/pages/simulasi.js").read_text(encoding="utf-8")

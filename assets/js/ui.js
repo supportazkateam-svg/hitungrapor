@@ -473,6 +473,9 @@ window.KR_UI = (function () {
           </a>
 
           <div class="flex items-center gap-2 shrink-0">
+            <button id="headerUpdateBtn" type="button" title="Cek versi terbaru" aria-label="Cek versi terbaru" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-[#0A7E8E] transition cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
             <div class="relative">
               <select id="globalLevelSelect" aria-label="Pilih jenjang" class="appearance-none bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs sm:text-sm font-bold rounded-xl pl-3 pr-8 py-2 cursor-pointer focus:outline-none">
                 <option value="SD" ${st.level === 'SD' ? 'selected' : ''}>SD / MI</option>
@@ -488,6 +491,11 @@ window.KR_UI = (function () {
           </div>
         </div>
       `;
+
+      const headerUpd = document.getElementById('headerUpdateBtn');
+      if (headerUpd) {
+        headerUpd.addEventListener('click', () => checkForAppUpdate());
+      }
 
       const sel = document.getElementById('globalLevelSelect');
       if (sel) {

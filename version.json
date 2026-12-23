@@ -1,13 +1,22 @@
 {
-  "version": "2.2.0",
+  "version": "2.2.1",
   "releasedAt": "2026-12-23",
-  "title": "Peringatan Hapus Mapel & Cek Pembaruan Aplikasi",
+  "title": "Perbaikan Cache Android, Tombol Update di Header & Layout HP",
   "highlights": [
-    "Modal konfirmasi saat menghapus mata pelajaran lengkap dengan opsi \"Jangan ingatkan saya lagi\".",
-    "Tombol \"Cek versi terbaru\" di bagian bawah halaman untuk memeriksa pembaruan, melihat catatan rilis, dan memperbarui aplikasi secara otomatis.",
-    "Pembaruan cache PWA (v2) agar perubahan terbaru langsung aktif tanpa perlu menghapus cache browser secara manual."
+    "Perbaikan cache JS/CSS (network-first + version query) agar pembaruan dan footer langsung muncul di browser Android tanpa tertahan cache lama.",
+    "Tombol ikon \"Cek versi terbaru\" kini tersedia di header atas agar mudah dijangkau di layar HP tanpa perlu scroll ke bawah.",
+    "Perbaikan tampilan label \"Selisih (TKA − Rapor)\" agar tidak meluber keluar kartu pada layar HP sempit."
   ],
   "previous": [
+    {
+      "version": "2.2.0",
+      "releasedAt": "2026-12-23",
+      "title": "Peringatan Hapus Mapel & Cek Pembaruan Aplikasi",
+      "highlights": [
+        "Modal konfirmasi saat menghapus mata pelajaran lengkap dengan opsi \"Jangan ingatkan saya lagi\".",
+        "Tombol \"Cek versi terbaru\" di bagian bawah halaman untuk memeriksa pembaruan dan melihat catatan rilis."
+      ]
+    },
     {
       "version": "2.1.0",
       "releasedAt": "2026-12-23",
