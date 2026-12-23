@@ -25,7 +25,7 @@
   const TKA_ROLE_TEXT = {
     SD: 'Pada jenjang SD/MI (Kelas 6), TKA mengujikan Bahasa Indonesia & Matematika. Hasilnya dapat menjadi validator rapor pada SPMB jalur prestasi sesuai kebijakan daerah (contoh: Jatim 2026 memakai 60% Rapor + 40% TKA).',
     SMP: 'Pada jenjang SMP/MTs (Kelas 9), TKA mengujikan Bahasa Indonesia & Matematika. Hasilnya dapat menjadi validator rapor pada SPMB jalur prestasi sesuai kebijakan daerah (contoh: Jatim 2026 memakai 60% Rapor + 40% TKA).',
-    SMA: 'Pada jenjang SMA/MA (Kelas 12), TKA mengujikan 3 mapel wajib + 2 mapel pilihan. Fungsinya adalah validator nilai rapor pada jalur SNBP (tidak ada rumus konversi bobot TKA nasional tetap; slider di bawah hanya untuk simulasi).'
+    SMA: 'Pada jenjang SMA/MA (Kelas 12), TKA 2026 memakai skala skor 200–800 (metode IRT, predikat Istimewa ≥ 725,00 per mapel) dan mengujikan 3 mapel wajib + 2 mapel pilihan. Fungsinya sebagai validator nilai rapor SNBP — skor 200–800 tidak dapat dikonversi langsung ke skala 0–100.'
   };
 
   function ensureTkaState() {
@@ -48,6 +48,13 @@
       st.tka.weights[st.level] = st.level === 'SMA' ? 0 : 40;
     }
     return st.tka;
+  }
+
+  function getTkaScale(level = st.level) {
+    if (level === 'SMA') {
+      return { min: 200, max: 800, label: '200–800', isIRT: true, istimewa: 725 };
+    }
+    return { min: 0, max: 100, label: '0–100', isIRT: false, istimewa: 95 };
   }
 
   function getTkaWeight() {
@@ -99,16 +106,24 @@
 
   function renderTkaInputs() {
     const tka = ensureTkaState();
+    const scale = getTkaScale();
     const list = TKA_SUBJECTS[st.level] || TKA_SUBJECTS.SMA;
     const grid = document.getElementById('tkaInputsGrid');
+    const titleEl = document.getElementById('tkaScaleTitle');
+    if (titleEl) {
+      titleEl.textContent = scale.isIRT
+        ? 'Input Skor TKA (200–800 · Skala IRT 2026)'
+        : 'Input Nilai TKA (0–100)';
+    }
     if (!grid) return;
     grid.innerHTML = list.map(item => {
-      const val = tka.scores[st.level][item.key];
-      const shown = (val === null || val === undefined || val === '') ? '' : val;
+      const rawVal = tka.scores[st.level][item.key];
+      const inRange = typeof rawVal === 'number' && Number.isFinite(rawVal) && rawVal >= scale.min && rawVal <= scale.max;
+      const shown = inRange ? rawVal : '';
       return `
         <div>
           <label for="tka_${item.key}" class="block text-xs font-bold text-slate-700 mb-1">${S.escHtml(item.label)}</label>
-          <input id="tka_${item.key}" data-tkakey="${item.key}" type="number" min="0" max="100" step="0.1" placeholder="Belum diisi" value="${shown}" class="tka-inp w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold tabular-nums focus:outline-none focus:border-[#0FA4B6]" />
+          <input id="tka_${item.key}" data-tkakey="${item.key}" type="number" min="${scale.min}" max="${scale.max}" step="0.01" placeholder="${scale.min}–${scale.max}" value="${shown}" class="tka-inp w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold tabular-nums focus:outline-none focus:border-[#0FA4B6]" />
         </div>
       `;
     }).join('');
@@ -118,6 +133,7 @@
         const key = e.target.dataset.tkakey;
         const raw = e.target.value.trim();
         const t = ensureTkaState();
+        const sc = getTkaScale();
         if (raw === '') {
           e.target.classList.remove('invalid');
           delete t.scores[st.level][key];
@@ -126,13 +142,13 @@
           return;
         }
         const n = Number(raw);
-        if (!Number.isFinite(n) || n < 0 || n > 100) {
+        if (!Number.isFinite(n) || n < sc.min || n > sc.max) {
           e.target.classList.add('invalid');
-          if (showError) UI.toast('Nilai TKA harus 0–100');
+          if (showError) UI.toast(`Skor TKA ${st.level} harus ${sc.label}`);
           return;
         }
         e.target.classList.remove('invalid');
-        t.scores[st.level][key] = Math.round(n * 10) / 10;
+        t.scores[st.level][key] = Math.round(n * 100) / 100;
         S.save(st);
         renderTkaSummary();
       };
@@ -145,10 +161,15 @@
   function renderTkaSummary(analyticsOverride) {
     const a = analyticsOverride || S.computeAnalytics(st);
     const tka = ensureTkaState();
+    const scale = getTkaScale();
     const list = TKA_SUBJECTS[st.level] || TKA_SUBJECTS.SMA;
     const validScores = list
       .map(item => tka.scores[st.level][item.key])
-      .filter(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100);
+      .filter(v => typeof v === 'number' && Number.isFinite(v) && v >= scale.min && v <= scale.max);
+    const diffLabelEl = document.getElementById('tkaDiffLabel');
+    if (diffLabelEl) {
+      diffLabelEl.textContent = scale.isIRT ? 'Predikat TKA (per mapel)' : 'Selisih (TKA−Rapor)';
+    }
 
     const tkaAvg = validScores.length > 0
       ? validScores.reduce((acc, v) => acc + v, 0) / validScores.length
@@ -205,9 +226,44 @@
       animateNumber(diffEl, null, fmtSigned);
       badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
       badgeEl.textContent = 'Isi Rapor Dulu';
-      msgEl.textContent = `Rata-rata TKA Anda ${tkaAvg.toFixed(2)} (${validScores.length}/${list.length} mapel terisi). Isi nilai rapor di halaman Nilai untuk membandingkan konsistensinya.`;
+      msgEl.textContent = `Rata-rata TKA Anda ${tkaAvg.toFixed(2)} (skala ${scale.label}, ${validScores.length}/${list.length} mapel terisi). Isi nilai rapor di halaman Nilai untuk melanjutkan simulasi.`;
       animateNumber(combEl, null, v => v.toFixed(2));
       combFormula.textContent = 'Membutuhkan rata-rata rapor untuk simulasi gabungan.';
+      return;
+    }
+
+    if (scale.isIRT) {
+      // Skala resmi TKA SMA 2026: 200–800 (IRT). Tidak boleh dikurangkan langsung dengan rapor 0–100.
+      const allFilled = validScores.length === list.length;
+      const allIstimewa = allFilled && validScores.every(v => v >= scale.istimewa);
+      const istimewaCount = validScores.filter(v => v >= scale.istimewa).length;
+      if (numAnimFrames.has(diffEl)) {
+        cancelAnimationFrame(numAnimFrames.get(diffEl));
+        numAnimFrames.delete(diffEl);
+      }
+      numLastValues.delete(diffEl);
+      diffEl.textContent = allIstimewa ? 'Istimewa' : `${istimewaCount}/${validScores.length} ≥ 725`;
+
+      if (allIstimewa) {
+        badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
+        badgeEl.textContent = 'Predikat Istimewa';
+        msgEl.textContent = `Seluruh ${list.length} mapel TKA mencapai ≥ 725,00 (rata-rata ${tkaAvg.toFixed(2)} pada skala 200–800). Nilai rapor sangat tervalidasi.`;
+      } else {
+        badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800';
+        badgeEl.textContent = 'Validator Skala IRT';
+        msgEl.textContent = `Rata-rata TKA SMA: ${tkaAvg.toFixed(2)} (skala 200–800, ${validScores.length}/${list.length} mapel terisi). Predikat Istimewa berlaku jika setiap mapel ≥ 725,00; kategori Baik/Memadai/Kurang resmi tercantum per mapel di SHTKA.`;
+      }
+
+      if (tkaW === 0) {
+        animateNumber(combEl, raporAvg, v => v.toFixed(2));
+        combFormula.textContent = 'Mode Validator Murni: skor tetap 100% dari rata-rata rapor (skala 200–800 tidak dicampur).';
+      } else {
+        // Normalisasi linier hanya untuk ilustrasi simulasi pribadi, bukan konversi resmi Kemendikdasmen.
+        const tkaNorm = (tkaAvg - 200) / 6;
+        const combined = (raporAvg * raporW + tkaNorm * tkaW) / 100;
+        animateNumber(combEl, combined, v => v.toFixed(2));
+        combFormula.textContent = `Estimasi simulasi: (${raporAvg.toFixed(2)} × ${fmtPct(raporW)}%) + (skala TKA ~${tkaNorm.toFixed(2)} × ${fmtPct(tkaW)}%) — bukan konversi resmi Kemendikdasmen.`;
+      }
       return;
     }
 
@@ -238,7 +294,7 @@
     } else {
       const combined = (raporAvg * raporW + tkaAvg * tkaW) / 100;
       animateNumber(combEl, combined, v => v.toFixed(2));
-      combFormula.textContent = `(${raporAvg.toFixed(2)} × ${raporW}%) + (${tkaAvg.toFixed(2)} × ${tkaW}%) = ${combined.toFixed(2)}`;
+      combFormula.textContent = `(${raporAvg.toFixed(2)} × ${fmtPct(raporW)}%) + (${tkaAvg.toFixed(2)} × ${fmtPct(tkaW)}%) = ${combined.toFixed(2)}`;
     }
   }
 
