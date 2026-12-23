@@ -4,6 +4,189 @@
   let st = S.load();
   let chart = null;
 
+  const TKA_SUBJECTS = {
+    SD: [
+      { key: 'bind', label: 'Bahasa Indonesia' },
+      { key: 'mtk', label: 'Matematika' }
+    ],
+    SMP: [
+      { key: 'bind', label: 'Bahasa Indonesia' },
+      { key: 'mtk', label: 'Matematika' }
+    ],
+    SMA: [
+      { key: 'bind', label: 'Bahasa Indonesia' },
+      { key: 'mtk', label: 'Matematika' },
+      { key: 'bing', label: 'Bahasa Inggris' },
+      { key: 'pil1', label: 'Mapel Pilihan 1' },
+      { key: 'pil2', label: 'Mapel Pilihan 2' }
+    ]
+  };
+
+  const TKA_ROLE_TEXT = {
+    SD: 'Pada jenjang SD/MI (Kelas 6), TKA mengujikan Bahasa Indonesia & Matematika. Hasilnya dapat menjadi validator rapor pada SPMB jalur prestasi sesuai kebijakan daerah (contoh: Jatim 2026 memakai 60% Rapor + 40% TKA).',
+    SMP: 'Pada jenjang SMP/MTs (Kelas 9), TKA mengujikan Bahasa Indonesia & Matematika. Hasilnya dapat menjadi validator rapor pada SPMB jalur prestasi sesuai kebijakan daerah (contoh: Jatim 2026 memakai 60% Rapor + 40% TKA).',
+    SMA: 'Pada jenjang SMA/MA (Kelas 12), TKA mengujikan 3 mapel wajib + 2 mapel pilihan. Fungsinya adalah validator nilai rapor pada jalur SNBP (tidak ada rumus konversi bobot TKA nasional tetap; slider di bawah hanya untuk simulasi).'
+  };
+
+  function ensureTkaState() {
+    if (!st.tka || typeof st.tka !== 'object') {
+      st.tka = {
+        scores: { SD: {}, SMP: {}, SMA: {} },
+        weights: { SD: 40, SMP: 40, SMA: 0 }
+      };
+    }
+    if (!st.tka.scores || typeof st.tka.scores !== 'object') {
+      st.tka.scores = { SD: {}, SMP: {}, SMA: {} };
+    }
+    if (!st.tka.scores[st.level] || typeof st.tka.scores[st.level] !== 'object') {
+      st.tka.scores[st.level] = {};
+    }
+    if (!st.tka.weights || typeof st.tka.weights !== 'object') {
+      st.tka.weights = { SD: 40, SMP: 40, SMA: 0 };
+    }
+    if (!Number.isFinite(Number(st.tka.weights[st.level]))) {
+      st.tka.weights[st.level] = st.level === 'SMA' ? 0 : 40;
+    }
+    return st.tka;
+  }
+
+  function getTkaWeight() {
+    const tka = ensureTkaState();
+    return Math.min(50, Math.max(0, Number(tka.weights[st.level]) || 0));
+  }
+
+  function renderTkaInputs() {
+    const tka = ensureTkaState();
+    const list = TKA_SUBJECTS[st.level] || TKA_SUBJECTS.SMA;
+    const grid = document.getElementById('tkaInputsGrid');
+    if (!grid) return;
+    grid.innerHTML = list.map(item => {
+      const val = tka.scores[st.level][item.key];
+      const shown = (val === null || val === undefined || val === '') ? '' : val;
+      return `
+        <div>
+          <label for="tka_${item.key}" class="block text-xs font-bold text-slate-700 mb-1">${S.escHtml(item.label)}</label>
+          <input id="tka_${item.key}" data-tkakey="${item.key}" type="number" min="0" max="100" step="0.1" placeholder="Belum diisi" value="${shown}" class="tka-inp w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold tabular-nums focus:outline-none focus:border-[#0FA4B6]" />
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.tka-inp').forEach(inp => {
+      inp.addEventListener('change', e => {
+        const key = e.target.dataset.tkakey;
+        const raw = e.target.value.trim();
+        const t = ensureTkaState();
+        if (raw === '') {
+          delete t.scores[st.level][key];
+        } else {
+          const n = Number(raw);
+          if (!Number.isFinite(n) || n < 0 || n > 100) {
+            UI.toast('Nilai TKA harus 0–100');
+            renderTkaSummary();
+            return;
+          }
+          t.scores[st.level][key] = Math.round(n * 10) / 10;
+        }
+        S.save(st);
+        renderTkaSummary();
+      });
+    });
+  }
+
+  function renderTkaSummary(analyticsOverride) {
+    const a = analyticsOverride || S.computeAnalytics(st);
+    const tka = ensureTkaState();
+    const list = TKA_SUBJECTS[st.level] || TKA_SUBJECTS.SMA;
+    const validScores = list
+      .map(item => tka.scores[st.level][item.key])
+      .filter(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100);
+
+    const tkaAvg = validScores.length > 0
+      ? validScores.reduce((acc, v) => acc + v, 0) / validScores.length
+      : null;
+    const raporAvg = a.overallAvg;
+    const tkaW = getTkaWeight();
+    const raporW = 100 - tkaW;
+
+    const lvlTag = document.getElementById('tkaLevelTag');
+    const roleHint = document.getElementById('tkaRoleHint');
+    if (lvlTag) lvlTag.textContent = st.level === 'SMA' ? 'SMA / MA · SNBP (5 Mapel)' : `${st.level === 'SD' ? 'SD / MI' : 'SMP / MTs'} · SPMB (2 Mapel)`;
+    if (roleHint) roleHint.textContent = TKA_ROLE_TEXT[st.level] || TKA_ROLE_TEXT.SMA;
+
+    const slider = document.getElementById('tkaWeightSlider');
+    const wLabel = document.getElementById('tkaWeightLabel');
+    if (slider) slider.value = String(tkaW);
+    if (wLabel) wLabel.textContent = tkaW === 0 ? '100% Rapor · Validator Murni' : `${raporW}% Rapor · ${tkaW}% TKA`;
+
+    document.querySelectorAll('.tka-preset').forEach(btn => {
+      const act = Number(btn.dataset.tkaw) === tkaW;
+      btn.className = act
+        ? 'tka-preset px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#0FA4B6] bg-[#0FA4B6] text-white transition'
+        : 'tka-preset px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition';
+    });
+
+    document.getElementById('tkaRaporAvg').textContent = S.fmt(raporAvg);
+    document.getElementById('tkaAvgVal').textContent = S.fmt(tkaAvg);
+
+    const diffEl = document.getElementById('tkaDiffVal');
+    const badgeEl = document.getElementById('tkaStatusBadge');
+    const msgEl = document.getElementById('tkaStatusMsg');
+    const combEl = document.getElementById('tkaCombinedVal');
+    const combFormula = document.getElementById('tkaCombinedFormula');
+
+    if (tkaAvg === null) {
+      diffEl.textContent = '-';
+      badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600';
+      badgeEl.textContent = 'Menunggu Nilai TKA';
+      msgEl.textContent = `Masukkan minimal 1 nilai TKA (${validScores.length}/${list.length} terisi) untuk memvalidasi konsistensi nilai rapor Anda.`;
+      combEl.textContent = raporAvg !== null ? S.fmt(raporAvg) : '-';
+      combFormula.textContent = tkaW === 0
+        ? 'Mode Validator Murni (tidak mengubah skor rapor).'
+        : 'Menampilkan rata-rata rapor sampai nilai TKA diisi.';
+      return;
+    }
+
+    if (raporAvg === null) {
+      diffEl.textContent = '-';
+      badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
+      badgeEl.textContent = 'Isi Rapor Dulu';
+      msgEl.textContent = `Rata-rata TKA Anda ${tkaAvg.toFixed(2)} (${validScores.length}/${list.length} mapel terisi). Isi nilai rapor di halaman Nilai untuk membandingkan konsistensinya.`;
+      combEl.textContent = '-';
+      combFormula.textContent = 'Membutuhkan rata-rata rapor untuk simulasi gabungan.';
+      return;
+    }
+
+    const diff = tkaAvg - raporAvg;
+    diffEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)}`;
+
+    if (diff > 5) {
+      badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
+      badgeEl.textContent = 'Di Atas Ekspektasi Rapor';
+      msgEl.textContent = `Capaian TKA (${tkaAvg.toFixed(2)}) lebih tinggi ${diff.toFixed(2)} poin dari rata-rata rapor (${raporAvg.toFixed(2)}). Nilai rapor sangat tervalidasi.`;
+    } else if (diff >= -5) {
+      badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-cyan-100 text-[#0A7E8E]';
+      badgeEl.textContent = 'Selaras / Tervalidasi';
+      msgEl.textContent = `Capaian TKA (${tkaAvg.toFixed(2)}) konsisten dengan rata-rata rapor (${raporAvg.toFixed(2)}) dengan selisih wajar ${diff >= 0 ? '+' : ''}${diff.toFixed(2)} poin.`;
+    } else if (diff >= -10) {
+      badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
+      badgeEl.textContent = 'Perlu Evaluasi';
+      msgEl.textContent = `Rata-rata TKA (${tkaAvg.toFixed(2)}) terpaut ${Math.abs(diff).toFixed(2)} poin di bawah rapor (${raporAvg.toFixed(2)}). Perkuat latihan soal penalaran pada mapel TKA.`;
+    } else {
+      badgeEl.className = 'inline-flex px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800';
+      badgeEl.textContent = 'Kesenjangan Besar';
+      msgEl.textContent = `Rata-rata TKA (${tkaAvg.toFixed(2)}) lebih rendah ${Math.abs(diff).toFixed(2)} poin dari rapor (${raporAvg.toFixed(2)}). Fokus tingkatkan penguasaan materi terstandar.`;
+    }
+
+    if (tkaW === 0) {
+      combEl.textContent = S.fmt(raporAvg);
+      combFormula.textContent = 'Mode Validator Murni: skor tetap 100% dari rata-rata rapor (TKA hanya pembanding).';
+    } else {
+      const combined = (raporAvg * raporW + tkaAvg * tkaW) / 100;
+      combEl.textContent = S.fmt(combined);
+      combFormula.textContent = `(${raporAvg.toFixed(2)} × ${raporW}%) + (${tkaAvg.toFixed(2)} × ${tkaW}%) = ${combined.toFixed(2)}`;
+    }
+  }
+
   function render() {
     const meta = S.getLevelMeta(st.level);
     const a = S.computeAnalytics(st);
@@ -36,12 +219,46 @@
     badge.textContent = bLbl;
 
     chart = UI.renderChart('simChart', chart, st, a, sim);
+    renderTkaInputs();
+    renderTkaSummary(a);
+    if (window.lucide) lucide.createIcons();
   }
 
   document.getElementById('targetSlider').addEventListener('input', e => { st.targetAverage = Number(e.target.value); S.save(st); render(); });
   document.getElementById('targetInput').addEventListener('change', e => { st.targetAverage = Math.min(100, Math.max(0, Number(e.target.value) || 0)); S.save(st); render(); });
   document.getElementById('targetCampusInput').addEventListener('input', e => { st.profile.targetCampus = e.target.value; S.save(st); });
   document.querySelectorAll('.scope-btn').forEach(btn => btn.addEventListener('click', () => { st.simScope = btn.dataset.scope; S.save(st); render(); }));
+
+  const tkaSlider = document.getElementById('tkaWeightSlider');
+  if (tkaSlider) {
+    tkaSlider.addEventListener('input', e => {
+      const tka = ensureTkaState();
+      tka.weights[st.level] = Number(e.target.value);
+      S.save(st);
+      renderTkaSummary();
+    });
+  }
+
+  document.querySelectorAll('.tka-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tka = ensureTkaState();
+      tka.weights[st.level] = Number(btn.dataset.tkaw);
+      S.save(st);
+      renderTkaSummary();
+    });
+  });
+
+  const tkaResetBtn = document.getElementById('tkaResetBtn');
+  if (tkaResetBtn) {
+    tkaResetBtn.addEventListener('click', () => {
+      const tka = ensureTkaState();
+      tka.scores[st.level] = {};
+      S.save(st);
+      renderTkaInputs();
+      renderTkaSummary();
+      UI.toast('Nilai TKA dikosongkan');
+    });
+  }
 
   UI.renderHeader('simulasi', st, () => render());
   render();
