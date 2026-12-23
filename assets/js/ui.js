@@ -4,6 +4,7 @@ window.KR_UI = (function () {
   let toastTimer = null;
   let scrollBound = false;
   const PRIVACY_NOTICE_KEY = 'hitungrapor_privacy_notice_seen_v1';
+  const TKA_RELEASE_KEY = 'hitungrapor_tka_release_modal_seen_v1';
 
   const NAV_ITEMS = [
     { key: 'jenjang', label: 'Jenjang', href: '/jenjang', icon: 'school' },
@@ -152,6 +153,80 @@ window.KR_UI = (function () {
     document.addEventListener('keydown', onKey);
   }
 
+  function maybeShowTkaReleaseModal(activePage) {
+    if (activePage === 'privasi' || activePage === 'simulasi') return;
+    if (document.getElementById('privacyNoticeModal')) return;
+    if (document.getElementById('tkaReleaseModal')) return;
+    try {
+      if (localStorage.getItem(TKA_RELEASE_KEY) === '1') return;
+    } catch (e) {
+      return;
+    }
+
+    const markSeen = () => {
+      try {
+        localStorage.setItem(TKA_RELEASE_KEY, '1');
+      } catch (e) {
+        // Ignore storage errors
+      }
+    };
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'tkaReleaseModal';
+    backdrop.className = 'no-print fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'tkaReleaseTitle');
+
+    backdrop.innerHTML = `
+      <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-200 mb-1">Fitur Baru</span>
+            <h2 id="tkaReleaseTitle" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Simulasi Validasi &amp; Pembobotan TKA Sudah Rilis!</h2>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Kini Anda bisa membandingkan konsistensi nilai rapor dengan <strong>Tes Kemampuan Akademik (TKA)</strong> serta mengatur bobot Rapor &amp; TKA secara bebas (0–100%) sesuai juknis daerah masing-masing.
+        </p>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+          Simulasi ini mengacu pada <strong>Permendikdasmen No. 9 Tahun 2025</strong>: TKA bersifat tidak wajib, bukan penentu kelulusan, dan berfungsi sebagai <strong>validator nilai rapor</strong> (SPMB SD/SMP sesuai juknis daerah, serta validator SNBP SMA).
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <a id="tkaTryBtn" href="/simulasi" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#0FA4B6] hover:bg-[#0A7E8E] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            <span>Coba Fitur TKA</span>
+          </a>
+          <button id="tkaCloseBtn" type="button" class="flex-1 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            Nanti Saja
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const closeModal = () => {
+      markSeen();
+      backdrop.remove();
+    };
+
+    const tryBtn = document.getElementById('tkaTryBtn');
+    const closeBtn = document.getElementById('tkaCloseBtn');
+    if (tryBtn) tryBtn.addEventListener('click', markSeen);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        document.removeEventListener('keydown', onKey);
+        closeModal();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+  }
+
   function renderHeader(activePage, st, onLevelChange) {
     const meta = S.getLevelMeta(st.level);
     const header = document.getElementById('appHeader');
@@ -202,6 +277,7 @@ window.KR_UI = (function () {
     renderFooter();
     renderBottomNav(activePage);
     maybeShowPrivacyModal(activePage);
+    maybeShowTkaReleaseModal(activePage);
     if (window.lucide) lucide.createIcons();
   }
 
