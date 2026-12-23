@@ -354,5 +354,17 @@ window.KR_UI = (function () {
     });
   }
 
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Ignore registration errors silently on restricted browsers
+      });
+    }, { once: true });
+  }
+
+  registerServiceWorker();
+
   return { renderHeader, toast, renderChart };
 })();
