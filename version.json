@@ -1,13 +1,22 @@
 {
-  "version": "2.2.1",
-  "releasedAt": "2026-12-23",
-  "title": "Perbaikan Cache Android, Tombol Update di Header & Layout HP",
+  "version": "2.2.2",
+  "releasedAt": "2026-12-27",
+  "title": "Perbaikan Layout & Scroll Modal Pembaruan",
   "highlights": [
-    "Perbaikan cache JS/CSS (network-first + version query) agar pembaruan dan footer langsung muncul di browser Android tanpa tertahan cache lama.",
-    "Tombol ikon \"Cek versi terbaru\" kini tersedia di header atas agar mudah dijangkau di layar HP tanpa perlu scroll ke bawah.",
-    "Perbaikan tampilan label \"Selisih (TKA − Rapor)\" agar tidak meluber keluar kartu pada layar HP sempit."
+    "Perbaikan tinggi modal cek pembaruan agar tidak keluar dari layar browser saat bagian \"Riwayat pembaruan sebelumnya\" dibuka.",
+    "Area catatan rilis dan riwayat pembaruan kini dapat di-scroll dengan rapi sementara header dan tombol aksi tetap terlihat."
   ],
   "previous": [
+    {
+      "version": "2.2.1",
+      "releasedAt": "2026-12-23",
+      "title": "Perbaikan Cache Android, Tombol Update di Header & Layout HP",
+      "highlights": [
+        "Perbaikan cache JS/CSS (network-first + version query) agar pembaruan dan footer langsung muncul di browser Android tanpa tertahan cache lama.",
+        "Tombol ikon \"Cek versi terbaru\" kini tersedia di header atas agar mudah dijangkau di layar HP tanpa perlu scroll ke bawah.",
+        "Perbaikan tampilan label \"Selisih (TKA − Rapor)\" agar tidak meluber keluar kartu pada layar HP sempit."
+      ]
+    },
     {
       "version": "2.2.0",
       "releasedAt": "2026-12-23",

@@ -97,7 +97,7 @@ window.KR_UI = (function () {
     const localVer = C.APP_VERSION || '2.2.0';
     const backdrop = document.createElement('div');
     backdrop.id = 'appUpdateModal';
-    backdrop.className = 'no-print fixed inset-0 z-[75] modal-backdrop flex items-center justify-center p-4';
+    backdrop.className = 'no-print fixed inset-0 z-[75] modal-backdrop flex items-center justify-center p-4 overflow-y-auto';
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
     backdrop.setAttribute('aria-labelledby', 'appUpdateTitle');
@@ -114,7 +114,7 @@ window.KR_UI = (function () {
     let bodyHtml = '';
     if (state.status === 'loading') {
       bodyHtml = `
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 shrink-0">
           <div class="w-11 h-11 rounded-xl bg-cyan-50 border border-cyan-200 text-[#0A7E8E] flex items-center justify-center shrink-0">
             <i data-lucide="refresh-cw" class="w-5 h-5 animate-spin"></i>
           </div>
@@ -127,7 +127,7 @@ window.KR_UI = (function () {
       `;
     } else if (state.status === 'error') {
       bodyHtml = `
-        <div class="flex items-start gap-3">
+        <div class="flex items-start gap-3 shrink-0">
           <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
             <i data-lucide="wifi-off" class="w-5 h-5"></i>
           </div>
@@ -137,7 +137,7 @@ window.KR_UI = (function () {
           </div>
         </div>
         <p class="text-sm text-slate-600 leading-relaxed">Tidak dapat terhubung ke server untuk memeriksa versi terbaru. Pastikan koneksi internet aktif lalu coba lagi.</p>
-        <div class="flex flex-col-reverse sm:flex-row gap-2 pt-1">
+        <div class="flex flex-col-reverse sm:flex-row gap-2 pt-1 shrink-0">
           <button id="closeUpdateModalBtn" type="button" class="flex-1 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-xl transition">Tutup</button>
           <button id="retryUpdateCheckBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#0FA4B6] hover:bg-[#0A7E8E] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -165,7 +165,7 @@ window.KR_UI = (function () {
       ` : '';
 
       bodyHtml = `
-        <div class="flex items-start gap-3">
+        <div class="flex items-start gap-3 shrink-0">
           <div class="w-11 h-11 rounded-xl ${hasUpdate ? 'bg-cyan-50 border-cyan-200 text-[#0A7E8E]' : 'bg-emerald-50 border-emerald-200 text-emerald-700'} border flex items-center justify-center shrink-0">
             <i data-lucide="${hasUpdate ? 'download-cloud' : 'check-circle-2'}" class="w-5 h-5"></i>
           </div>
@@ -175,12 +175,14 @@ window.KR_UI = (function () {
             <p class="text-xs text-slate-500 mt-0.5">${hasUpdate ? `Terpasang: v${S.escHtml(localVer)} → Terbaru: v${S.escHtml(remoteVer)}` : ''}${remote.releasedAt ? `${hasUpdate ? ' · ' : ''}Rilis ${S.escHtml(remote.releasedAt)}` : ''}</p>
           </div>
         </div>
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 max-h-60 overflow-y-auto">
-          <div class="text-xs font-extrabold text-slate-800">${S.escHtml(remote.title || `Catatan Rilis v${remoteVer}`)}</div>
-          ${renderHighlights(remote.highlights)}
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 -mr-1 pr-1">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-xs font-extrabold text-slate-800">${S.escHtml(remote.title || `Catatan Rilis v${remoteVer}`)}</div>
+            ${renderHighlights(remote.highlights)}
+          </div>
+          ${prevHtml}
         </div>
-        ${prevHtml}
-        <div class="flex flex-col-reverse sm:flex-row gap-2 pt-1">
+        <div class="flex flex-col-reverse sm:flex-row gap-2 pt-1 shrink-0">
           ${hasUpdate ? `
             <button id="closeUpdateModalBtn" type="button" class="flex-1 inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-xl transition">Nanti Saja</button>
             <button id="applyUpdateBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#0FA4B6] hover:bg-[#0A7E8E] text-white text-sm font-bold px-4 py-2.5 rounded-xl transition">
@@ -198,7 +200,7 @@ window.KR_UI = (function () {
       `;
     }
 
-    backdrop.innerHTML = `<div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4">${bodyHtml}</div>`;
+    backdrop.innerHTML = `<div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 sm:p-6 flex flex-col gap-4 overflow-hidden" style="max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem);">${bodyHtml}</div>`;
     document.body.appendChild(backdrop);
     if (window.lucide) lucide.createIcons();
 

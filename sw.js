@@ -1,5 +1,5 @@
 const CACHE_NAME = 'hitungrapor-v3';
-const ASSET_VER = '2.2.1';
+const ASSET_VER = '2.2.2';
 
 const APP_SHELL = [
   '/ringkasan',
