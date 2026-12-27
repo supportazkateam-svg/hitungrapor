@@ -1,12 +1,22 @@
 {
-  "version": "2.2.2",
+  "version": "2.3.0",
   "releasedAt": "2026-12-27",
-  "title": "Perbaikan Layout & Scroll Modal Pembaruan",
+  "title": "Fitur Pindai Rapor Otomatis (OCR Lokal & PDF e-Rapor)",
   "highlights": [
-    "Perbaikan tinggi modal cek pembaruan agar tidak keluar dari layar browser saat bagian \"Riwayat pembaruan sebelumnya\" dibuka.",
-    "Area catatan rilis dan riwayat pembaruan kini dapat di-scroll dengan rapi sementara header dan tombol aksi tetap terlihat."
+    "Tombol \"Pindai Rapor (OCR)\" di halaman Input Nilai untuk memindai foto rapor kamera/galeri maupun mengekstrak teks langsung dari file PDF e-Rapor.",
+    "Diproses 100% lokal di perangkat siswa (Tesseract.js & PDF.js)—foto/PDF rapor tidak pernah dikirim ke server.",
+    "Dilengkapi putar foto 90°, peningkatan kontras otomatis, pencocokan fuzzy mapel Kurikulum Merdeka, tempel teks rapor manual, dan pratinjau koreksi sebelum nilai diterapkan."
   ],
   "previous": [
+    {
+      "version": "2.2.2",
+      "releasedAt": "2026-12-27",
+      "title": "Perbaikan Layout & Scroll Modal Pembaruan",
+      "highlights": [
+        "Perbaikan tinggi modal cek pembaruan agar tidak keluar dari layar browser saat bagian \"Riwayat pembaruan sebelumnya\" dibuka.",
+        "Area catatan rilis dan riwayat pembaruan kini dapat di-scroll dengan rapi sementara header dan tombol aksi tetap terlihat."
+      ]
+    },
     {
       "version": "2.2.1",
       "releasedAt": "2026-12-23",
@@ -24,16 +34,6 @@
       "highlights": [
         "Modal konfirmasi saat menghapus mata pelajaran lengkap dengan opsi \"Jangan ingatkan saya lagi\".",
         "Tombol \"Cek versi terbaru\" di bagian bawah halaman untuk memeriksa pembaruan dan melihat catatan rilis."
-      ]
-    },
-    {
-      "version": "2.1.0",
-      "releasedAt": "2026-12-23",
-      "title": "Dukungan Offline PWA & Validasi TKA",
-      "highlights": [
-        "Dukungan akses offline menggunakan Service Worker (PWA).",
-        "Ikon silang merah pada notifikasi error validasi nilai dan impor cadangan.",
-        "Penolakan otomatis skor TKA SMA 0–199 agar sesuai skala resmi 200–800."
       ]
     }
   ]

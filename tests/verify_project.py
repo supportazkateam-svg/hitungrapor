@@ -43,6 +43,7 @@ def main() -> int:
         "assets/js/config.js",
         "assets/js/state.js",
         "assets/js/ui.js",
+        "assets/js/ocr.js",
         "assets/js/pages/simulasi.js",
         "assets/js/pages/input-nilai.js",
         "assets/js/pages/laporan.js",
@@ -84,7 +85,7 @@ def main() -> int:
     ver = ver_data.get("version")
     check("STORAGE_KEY tetap terjaga", "kalkulator_rapor_pro_multipage_v2" in cfg_text)
     check("APP_VERSION sinkron dengan version.json", f"APP_VERSION: '{ver}'" in cfg_text)
-    check("Cache SW sudah naik ke hitungrapor-v3", "hitungrapor-v3" in sw_text and "SKIP_WAITING" in sw_text)
+    check("Cache SW sudah naik ke hitungrapor-v4", "hitungrapor-v4" in sw_text and "SKIP_WAITING" in sw_text)
     check("Header cache JS/CSS di vercel.json memakai must-revalidate", any(h.get("source") == "/assets/js/(.*)" for h in vercel.get("headers", [])) and any(h.get("source") == "/assets/css/(.*)" for h in vercel.get("headers", [])))
     check("Tidak ada non-capturing regex (?:...) di vercel.json", "(?:" not in (ROOT / "vercel.json").read_text(encoding="utf-8"))
     check("ui.js mendaftarkan Service Worker /sw.js", "serviceWorker" in ui_text and "/sw.js" in ui_text)
@@ -107,6 +108,12 @@ def main() -> int:
     check("Skala TKA SD/SMP 0-100", "min: 0, max: 100" in sim_text and "istimewa: 95" in sim_text)
     check("Penolakan skor TKA SMA 0-199 aktif", "Skor TKA SMA tidak boleh 0–199" in sim_text)
     check("Toast validasi simulasi memakai tipe error", sim_text.count(", 'error')") >= 4)
+
+    # 5a. Fitur Pindai Rapor OCR lokal
+    ocr_text = (ROOT / "assets/js/ocr.js").read_text(encoding="utf-8")
+    inp_html_text = (ROOT / "input-nilai/index.html").read_text(encoding="utf-8")
+    check("Modul KR_OCR (Tesseract.js + PDF.js) tersedia", "window.KR_OCR" in ocr_text and "parseReportText" in ocr_text and "pdfjsLib" in ocr_text)
+    check("Tombol Pindai Rapor (OCR) ada di input-nilai/index.html", 'id="openOcrBtn"' in inp_html_text and "/assets/js/ocr.js?v=" in inp_html_text)
 
     # 5b. Modal peringatan hapus mata pelajaran
     input_text = (ROOT / "assets/js/pages/input-nilai.js").read_text(encoding="utf-8")

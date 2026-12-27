@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hitungrapor-v3';
-const ASSET_VER = '2.2.2';
+const CACHE_NAME = 'hitungrapor-v4';
+const ASSET_VER = '2.3.0';
 
 const APP_SHELL = [
   '/ringkasan',
@@ -13,6 +13,7 @@ const APP_SHELL = [
   `/assets/js/config.js?v=${ASSET_VER}`,
   `/assets/js/state.js?v=${ASSET_VER}`,
   `/assets/js/ui.js?v=${ASSET_VER}`,
+  `/assets/js/ocr.js?v=${ASSET_VER}`,
   `/assets/js/pages/jenjang.js?v=${ASSET_VER}`,
   `/assets/js/pages/ringkasan.js?v=${ASSET_VER}`,
   `/assets/js/pages/input-nilai.js?v=${ASSET_VER}`,

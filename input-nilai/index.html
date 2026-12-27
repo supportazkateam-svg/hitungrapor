@@ -94,7 +94,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="/assets/css/styles.css?v=2.2.2" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=2.3.0" />
 </head>
 <body class="min-h-screen flex flex-col">
   <header id="appHeader" class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200"></header>
@@ -104,7 +104,13 @@
     <div class="card-elevated rounded-2xl p-5 space-y-4">
       <div class="flex flex-wrap justify-between items-center gap-3">
         <div><h1 class="text-xl font-extrabold">Input &amp; Kelola Nilai Rapor</h1><p id="guideText" class="text-xs text-slate-600 mt-1">Masukkan nilai Semester 1–5 skala 0–100.</p></div>
-        <label class="inline-flex items-center gap-2 text-xs font-bold bg-cyan-50 border border-cyan-100 px-3 py-2 rounded-xl cursor-pointer"><input type="checkbox" id="weightToggle" class="accent-[#0FA4B6]" /> Rata-rata Berbobot</label>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="openOcrBtn" type="button" class="inline-flex items-center gap-1.5 bg-[#0FA4B6] hover:bg-[#0A7E8E] text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+            <i data-lucide="scan-line" class="w-4 h-4"></i>
+            <span>Pindai Rapor (OCR)</span>
+          </button>
+          <label class="inline-flex items-center gap-2 text-xs font-bold bg-cyan-50 border border-cyan-100 px-3 py-2 rounded-xl cursor-pointer"><input type="checkbox" id="weightToggle" class="accent-[#0FA4B6]" /> Rata-rata Berbobot</label>
+        </div>
       </div>
       <div class="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-100">
         <div class="flex flex-wrap gap-1.5">
@@ -153,9 +159,10 @@
     </div>
   </noscript>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="/assets/js/config.js?v=2.2.2"></script>
-  <script src="/assets/js/state.js?v=2.2.2"></script>
-  <script src="/assets/js/ui.js?v=2.2.2"></script>
-  <script src="/assets/js/pages/input-nilai.js?v=2.2.2"></script>
+  <script src="/assets/js/config.js?v=2.3.0"></script>
+  <script src="/assets/js/state.js?v=2.3.0"></script>
+  <script src="/assets/js/ui.js?v=2.3.0"></script>
+  <script src="/assets/js/ocr.js?v=2.3.0"></script>
+  <script src="/assets/js/pages/input-nilai.js?v=2.3.0"></script>
 </body>
 </html>
